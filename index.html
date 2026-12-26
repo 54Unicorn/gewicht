@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gewicht</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8vxEKF0Xm30c2/1lqBVYxcJ47OvxQbdWfVZrWyxHZX0='; style-src 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gewicht">
+<meta name="theme-color" content="#fafbfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14181a" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<script src="lokal.js"></script>
+<style>
+@font-face{font-family:"Hanken Grotesk";src:url(schrift.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fafbfb,#14181a);--ink:light-dark(#262d31,#e4e9ea);--soft:light-dark(#667177,#98a4a8);--hair:light-dark(#e3e7e8,#293034);--tint:light-dark(#f0f3f3,#1d2326);--acc:light-dark(#44717c,#8db7c0);--onacc:light-dark(#fff,#14181a);--bad:light-dark(#9c4a4a,#d89a9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Hanken Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;padding-top:env(safe-area-inset-top);-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:1.5px solid var(--acc);outline-offset:2px;border-radius:8px}
+.wrap{max-width:720px;margin:auto;padding-inline:22px}
+main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+h1{font-size:32px;line-height:1.1;font-weight:300;margin:0;letter-spacing:-.015em}
+h2{font-size:18px;line-height:1.2;font-weight:500;margin:0}
+p{margin:0}
+.soft{color:var(--soft)}
+.go{background:var(--acc);color:var(--onacc);font-weight:500;border-radius:12px;min-height:48px;padding:0 24px;width:100%}
+.go:disabled{opacity:.6}
+
+.field{padding-top:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top h1{font-size:17px;font-weight:500;letter-spacing:0}
+.seg{display:flex;gap:4px}
+.seg button{position:relative;padding:0 10px;font-size:15px;color:var(--soft);white-space:nowrap}
+.seg [aria-pressed=true]{color:var(--ink);font-weight:500}
+.seg [aria-pressed=true]::after{content:"";position:absolute;inset:auto 10px 6px;height:1.5px;background:var(--acc)}
+.top .seg{margin-right:-10px}
+#read{padding-top:22px;min-height:136px}
+#read time{color:var(--soft);font-size:15px}
+.nums{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#kg{font-size:clamp(52px,15vw,68px);line-height:1.12;font-weight:200;letter-spacing:-.035em}
+#kg small{font-size:18px;letter-spacing:0;font-weight:400;margin-left:.35em;color:var(--soft)}
+#bmi{font-size:26px;font-weight:300;white-space:nowrap}
+#bmi small{font-size:15px;color:var(--soft);font-weight:400}
+#delta{color:var(--acc);font-size:15px;min-height:1.5em}
+#chart,#zChart{display:block;width:100%;max-width:720px;height:clamp(230px,36vh,320px);margin:14px auto 0;touch-action:pan-y;cursor:ew-resize}
+.plot .hill{fill:var(--acc);opacity:.07}
+.plot .line{fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.plot .dot{fill:var(--acc)}#chart .dim{opacity:.35}
+.plot .grid{stroke:var(--hair);stroke-width:1;shape-rendering:crispEdges}
+.plot .mark{stroke:var(--acc);stroke-width:1;stroke-dasharray:2 3}
+.plot .sel{fill:var(--bg);stroke:var(--acc);stroke-width:2}
+.plot text{fill:var(--soft);font-size:13px}
+.under .seg{justify-content:space-between;border-top:1px solid var(--hair);padding-top:4px}
+.under .seg button{padding:0 6px}
+.under .seg [aria-pressed=true]::after{inset-inline:6px}
+input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:1px;background:var(--hair)}
+input[type=range]::-moz-range-track{height:2px;border-radius:1px;background:var(--hair)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-11px;border-radius:50%;background:var(--bg);border:1.5px solid var(--acc)}
+input[type=range]::-moz-range-thumb{width:21px;height:21px;border-radius:50%;background:var(--bg);border:1.5px solid var(--acc)}
+input[type=range]:disabled{opacity:.4}
+.nav{display:flex;align-items:center;justify-content:space-between;font-size:15px}
+.nav button{width:44px;display:grid;place-items:center;color:var(--soft)}
+.nav button:first-child{margin-left:-12px}.nav button:last-child{margin-right:-12px}
+.nav button:disabled{opacity:.3;cursor:default}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+
+.plot .avg{fill:none;stroke:var(--acc);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.plot .avgdot{fill:var(--acc)}
+.plot.smooth .line{stroke-width:1;opacity:.45}.plot.smooth .dot{opacity:.4}
+#avgRow{display:flex;justify-content:flex-end;margin-top:2px}
+#avg{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--soft);padding:0}
+#avg i{width:34px;height:20px;border-radius:10px;border:1px solid var(--soft);position:relative;flex:none;transition:background .15s}
+#avg i::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--soft);transition:transform .15s}
+#avg[aria-checked=true]{color:var(--ink)}
+#avg[aria-checked=true] i{background:var(--acc);border-color:var(--acc)}
+#avg[aria-checked=true] i::after{background:var(--onacc);transform:translateX(14px)}
+.plot .plan{fill:none;stroke:var(--soft);stroke-width:1;opacity:.6}
+.plot .fore{fill:none;stroke:var(--acc);stroke-width:1.6;stroke-dasharray:5 4}
+.plot .band{fill:var(--acc);opacity:.13}
+.plot .edge{stroke:var(--acc);stroke-width:1;opacity:.55}
+.plot .case{fill:var(--acc)}
+.plot .goal{fill:var(--ink)}
+.plot .end{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;fill:var(--ink);font-weight:500}
+#zChart{cursor:default;touch-action:auto;margin-inline:-22px;width:calc(100% + 44px);max-width:none}
+#zTitle.small{font-size:17px;font-weight:500;letter-spacing:0}
+#zState{font-size:32px;line-height:1.1;font-weight:300;letter-spacing:-.015em;color:var(--acc);margin-top:20px}
+#zText{margin-top:8px;max-width:52ch}
+.keys{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft);margin-top:4px}
+.keys span{display:flex;align-items:center;gap:8px}.keys svg{width:24px;height:8px}
+#zCases{margin:16px 0 0}#zCases td{color:var(--ink)}#zCases td:first-child{color:var(--soft)}
+#zRows{margin:0}
+#zRows div{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--hair);padding:12px 0}
+#zRows dt{color:var(--soft)}#zRows dd{margin:0;flex:none;text-align:right;white-space:nowrap}
+.fine{font-size:14px;color:var(--soft);max-width:60ch}
+#zEdit{color:var(--acc);margin:14px 0 0 -2px;padding:0 2px}
+#zForm{display:grid;gap:26px;margin-top:24px;max-width:480px}
+#zDel{color:var(--bad);font-size:15px}
+#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 0;padding-top:18px;border-top:1px solid var(--hair)}
+#stats dt{color:var(--soft);font-size:14px}
+#stats dd{margin:0;font-size:22px;font-weight:300;white-space:nowrap}
+#stats dd small{font-size:14px;color:var(--soft);font-weight:400}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th{font-size:14px;font-weight:400;color:var(--soft);text-align:right;padding:8px 0}
+td{text-align:right;padding:0;height:48px;border-top:1px solid var(--hair);white-space:nowrap;color:var(--soft)}
+th:first-child,td:first-child{text-align:left}
+td button{padding:0;text-align:left;width:100%;height:48px;color:var(--ink)}
+td b{font-size:17px;font-weight:500;color:var(--ink)}
+.empty{padding:32px 0;text-align:center;display:grid;gap:16px;justify-items:center}
+.empty .go{max-width:280px}
+
+.page{padding-top:26px}
+.pick{display:flex;gap:4px;align-items:center;margin:18px -12px 10px}
+.pick select{appearance:none;-webkit-appearance:none;border:0;background:none;min-height:44px;padding:0 8px;font-weight:500;font-size:17px;text-align:center;text-align-last:center;flex:1}
+.pick button{width:44px;display:grid;place-items:center;flex:none;color:var(--soft)}
+.pick button:disabled{opacity:.3}
+#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+#grid span{text-align:center;color:var(--soft);font-size:13px;padding:6px 0}
+#grid button{height:60px;padding:6px 0;display:grid;align-content:center;justify-items:center;line-height:1.35;font-size:16px;border-top:1px solid var(--hair);color:var(--soft)}
+#grid button b{font-size:13px;font-weight:500;min-height:1.35em;color:var(--acc)}
+#grid .has{color:var(--ink)}
+#grid .start{background:var(--tint)}
+#grid .today{box-shadow:inset 0 0 0 1px var(--acc);border-radius:10px;border-color:transparent}
+#grid button:disabled{opacity:.4;cursor:default}
+
+form label{display:grid;gap:2px;font-size:14px;color:var(--soft)}
+form input:not([type=range]),form select{border:0;border-bottom:1px solid var(--hair);background:none;border-radius:0;min-height:46px;padding:0;font-size:18px;color:var(--ink);width:100%;appearance:none;-webkit-appearance:none;text-align:left}
+form input::-webkit-date-and-time-value{text-align:left}
+form input:focus,form select:focus{outline:0;border-color:var(--acc)}
+#base{display:grid;gap:26px;margin-top:28px;max-width:480px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.msg{color:var(--bad);font-size:15px}
+
+.bar{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--hair);z-index:2;padding-bottom:env(safe-area-inset-bottom)}
+.bar div{max-width:520px;margin:auto;display:grid;grid-template-columns:1fr 1fr 64px 1fr 1fr;align-items:center;height:64px;padding:0 8px}
+.bar button{height:56px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;color:var(--soft)}
+.bar [aria-current=page]{color:var(--acc)}
+.bar #add{width:46px;height:46px;justify-self:center;border-radius:50%;background:var(--acc);color:var(--onacc)}
+
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:480px;background:var(--bg);color:var(--ink);border-radius:20px 20px 0 0}
+dialog::backdrop{background:rgb(20 28 32/.32)}
+dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(40px)}}
+dialog form{padding:16px 22px calc(18px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.head{display:flex;justify-content:space-between;align-items:center}
+.head button{width:44px;display:grid;place-items:center;margin-right:-12px;color:var(--soft)}
+.step{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:10px;align-items:center}
+.step button{height:48px;border-radius:50%;border:1px solid var(--hair);display:grid;place-items:center;color:var(--acc)}
+dialog .step input{border:0;text-align:center;font-size:52px;font-weight:200;letter-spacing:-.03em;height:76px}
+#hint{text-align:center;min-height:1.5em;font-size:14px}
+#del{color:var(--bad);font-size:15px}
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:0 18px;display:flex;align-items:center;gap:8px;z-index:3;width:max-content;max-width:calc(100% - 32px);min-height:44px;font-size:15px}
+#toast button{font-weight:500;padding:0 0 0 10px}
+#p-fotos .seg{justify-content:center}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.me{width:44px;display:grid;place-items:center;color:var(--soft);margin-right:-11px;flex:none}
+.top .seg{margin-left:auto}.top .me{margin-left:-4px}
+#stage{position:relative;aspect-ratio:3/5;height:min(58vh,560px);max-width:100%;margin:10px auto 0;border-radius:14px;overflow:hidden;background:var(--tint);touch-action:pan-y}
+#stage canvas{width:100%;height:100%;display:block}
+#wipe{position:absolute;inset-block:0;width:1.5px;background:var(--bg);pointer-events:none}
+#wipe::after{content:"";position:absolute;top:50%;left:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:var(--bg);border:1.5px solid var(--acc)}
+#cap{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:15px;min-height:1.5em}
+#cap b{font-weight:500}
+.play{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center}
+#play{width:44px;height:44px;border-radius:50%;border:1px solid var(--acc);color:var(--acc);display:grid;place-items:center}
+#play:disabled{opacity:.4}
+.day{border-top:1px solid var(--hair);margin-top:18px;padding-top:14px}
+.day input[type=date]{border:0;background:none;font-size:16px;min-height:44px;text-align:right;color:var(--ink)}
+#slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.slot{position:relative;aspect-ratio:3/5;border-radius:12px;border:1px solid var(--hair);overflow:hidden;display:grid;place-content:center;justify-items:center;gap:4px;font-size:15px;color:var(--soft);cursor:pointer;width:100%;padding:0}
+.slot canvas{position:absolute;inset:0;width:100%;height:100%}
+.slot.full{border-color:transparent}
+.slot.full span{position:absolute;inset:auto 0 0;padding:4px;background:var(--bg);color:var(--ink);opacity:.9;text-align:center;font-size:13px}
+.slot input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.slot:focus-within{outline:1.5px solid var(--acc);outline-offset:2px}
+.ghost{width:100%;border:1px solid var(--acc);color:var(--acc);border-radius:12px;min-height:46px;margin-top:14px}
+#p-fotos details{border-top:1px solid var(--hair);margin-top:18px;padding:12px 0}
+#p-fotos summary{min-height:32px;cursor:pointer}
+#p-fotos li{margin:4px 0}
+dialog.tall{max-width:560px}
+.box{padding:12px 22px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px}
+#frame{position:relative;justify-self:center;max-width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#frame img{display:block;max-width:100%;max-height:56vh;-webkit-user-drag:none;border-radius:8px}
+.ln{position:absolute;touch-action:none}
+.ln::before{content:"";position:absolute;background:var(--bg);box-shadow:0 0 0 1px var(--acc)}
+.ln span{position:absolute;background:var(--bg);color:var(--ink);font-size:13px;padding:1px 8px;border-radius:8px;white-space:nowrap}
+.ln.h{inset-inline:0;height:44px;margin-top:-22px;cursor:ns-resize}.ln.h::before{inset:21px 0 auto;height:2px}.ln.h span{left:8px;top:-1px}
+.ln.v{inset-block:0;width:44px;margin-left:-22px;cursor:ew-resize}.ln.v::before{inset:0 auto 0 21px;width:2px}.ln.v span{top:50%;left:26px}
+#mBox{position:relative;width:min(100%,56vh);aspect-ratio:1;justify-self:center;touch-action:none;border-radius:12px;overflow:hidden;background:var(--tint)}
+#mBox canvas,#mBox svg{position:absolute;inset:0;width:100%;height:100%}
+#mBox svg text{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px;font-weight:500}
+#mBox line{stroke:var(--bg);stroke-width:2.5}#mBox line.o{stroke:var(--acc);stroke-width:5}
+#mBox circle{fill:var(--bg);stroke:var(--acc);stroke-width:2}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.res b{display:block;font-size:26px;font-weight:300}
+.box label{display:grid;font-size:14px;color:var(--soft)}
+.box label input{border:0;border-bottom:1px solid var(--hair);background:none;min-height:44px;font-size:17px;color:var(--ink);width:100%}
+.warn{color:var(--bad);font-size:15px}
+#banner{background:var(--tint);padding:10px 22px;font-size:15px;text-align:center}
+@media(min-width:700px){dialog{margin:auto;border-radius:20px}}
+@media(max-width:350px){.under .seg button{font-size:14px;padding:0 2px}td button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#avg i,#avg i::after{transition:none}dialog[open]{animation:none}}
+</style>
+</head>
+<body>
+<p id="banner" role="status" hidden></p>
+<main>
+<section id="p-verlauf">
+  <div class="field">
+    <div class="wrap">
+      <div class="top"><h1>Gewicht</h1><div class="seg" id="view" role="group" aria-label="Darstellung"><button data-v="kurve">Kurve</button><button data-v="tabelle">Tabelle</button></div><button class="me" data-tab="daten" aria-label="Profil"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg></button></div>
+      <div id="read" aria-live="polite"><time id="when"></time><div class="nums"><span id="kg"></span><span id="bmi"></span></div><p id="delta"></p></div>
+    </div>
+    <svg id="chart" class="plot" role="img" aria-label="Gewichtskurve in Kilogramm nach Datum"></svg>
+    <div class="under"><div class="wrap">
+      <div id="avgRow"><button id="avg" role="switch"><span id="avgText">7-Tage-Schnitt</span><i></i></button></div>
+      <input type="range" id="slide" min="0" step="1" aria-label="Durch die Einträge schieben">
+      <div class="seg" id="range" role="group" aria-label="Zeitraum"><button data-v="gesamt">Gesamt</button><button data-v="halbjahr">6 Monate</button><button data-v="monat">Monat</button><button data-v="woche">Woche</button><button data-v="tag">Tag</button></div>
+      <div class="nav"><button id="prev" aria-label="Zurück"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="period"></span><button id="next" aria-label="Weiter"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    </div></div>
+  </div>
+  <div class="wrap">
+    <div class="empty" id="empty"><p id="emptyText"></p><button class="go" id="emptyGo"></button></div>
+    <dl id="stats"></dl>
+    <table id="table"><thead><tr><th>Datum</th><th>Gewicht</th><th>BMI</th><th>Änderung</th></tr></thead><tbody></tbody></table>
+  </div>
+</section>
+
+<section id="p-kalender" class="wrap page" hidden>
+  <div class="row"><h1>Kalender</h1><button class="me" data-tab="daten" aria-label="Profil"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg></button></div>
+  <p class="soft" style="margin-top:8px">Tippe auf einen Tag, um ein Gewicht einzutragen oder zu ändern.</p>
+  <div class="pick"><button id="cPrev" aria-label="Voriger Monat"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><select id="cMonth" aria-label="Monat"></select><select id="cYear" aria-label="Jahr"></select><button id="cNext" aria-label="Nächster Monat"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div id="grid"></div>
+</section>
+
+<section id="p-ziel" class="wrap page" hidden>
+  <div class="row"><h1 id="zTitle">Ziel</h1><button class="me" data-tab="daten" aria-label="Profil"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg></button></div>
+  <div id="zView">
+    <p id="zState" role="status"></p><p id="zText"></p>
+    <svg id="zChart" class="plot" role="img" aria-label="Verlauf, Trend mit Best und Worst Case und Ziel"></svg>
+    <div class="keys"><span><svg class="plot"><path class="line" d="M0 4H24"/></svg>Verlauf</span><span><svg class="plot"><path class="fore" d="M0 4H24"/></svg>Trend</span><span id="zBand"><svg class="plot"><rect class="band" width="24" height="8"/></svg>Best bis Worst Case</span><span><svg class="plot"><path class="plan" d="M0 4H24"/></svg>Weg zum Ziel</span></div>
+    <table id="zCases"><thead><tr><th>Prognose</th><th>Am Zieldatum</th><th>Ziel erreicht</th></tr></thead><tbody></tbody></table>
+    <dl id="zRows"></dl>
+    <p class="fine" id="zFine"></p>
+    <button id="zEdit">Ziel ändern</button>
+  </div>
+  <div class="empty" id="zNeed" hidden><p>Für ein Ziel braucht die App zuerst dein Startgewicht und deine Größe.</p><button class="go" id="zGo">Profil ausfüllen</button></div>
+  <form id="zForm" novalidate>
+    <p class="soft">Gib ein Zielgewicht oder einen Ziel-BMI ein. Der andere Wert wird berechnet.</p>
+    <div class="two"><label>Zielgewicht in kg<input id="zKg" inputmode="decimal" autocomplete="off"></label><label>Ziel-BMI<input id="zBmi" inputmode="decimal" autocomplete="off"></label></div>
+    <label>Zieldatum<input id="zDate" type="date"></label>
+    <p class="soft" id="zLow" hidden>Ein BMI unter 18,5 gilt bei Erwachsenen als Untergewicht. Besprich so ein Ziel bitte ärztlich.</p>
+    <p class="msg" id="zMsg" role="alert"></p>
+    <button class="go" id="zSave">Ziel speichern</button>
+    <button type="button" id="zDel">Ziel löschen</button>
+  </form>
+</section>
+
+<section id="p-fotos" class="wrap page" hidden>
+  <div class="row"><h1>Fotos</h1><button class="me" data-tab="daten" aria-label="Profil"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg></button></div>
+  <p class="msg" id="fMsg" role="alert"></p>
+  <div id="film">
+    <div class="seg" id="fView" role="group" aria-label="Ansicht"><button data-v="vorne">Vorne</button><button data-v="seite">Seite</button><button data-v="hinten">Hinten</button></div>
+    <div id="stage"><canvas></canvas><div id="wipe" hidden></div></div>
+    <p id="cap"><span></span><span></span></p>
+    <div class="play"><button id="play"></button><input type="range" id="fSlide" min="0" step="1" aria-label="Durch die Fotos schieben"></div>
+    <div class="seg" id="fMode" role="group" aria-label="Darstellung der Fotos"><button data-v="film">Zeitraffer</button><button data-v="wisch">Vorher und jetzt</button></div>
+  </div>
+  <div class="day">
+    <div class="row"><h2>Fotos vom</h2><input type="date" id="fDate" aria-label="Tag der Fotos"></div>
+    <div id="slots"></div>
+    <button class="ghost" id="mOpen" hidden>Bauch und Hüfte schätzen</button>
+  </div>
+  <table id="mTable" hidden><thead><tr><th>Schätzung</th><th>Bauch</th><th>Hüfte</th></tr></thead><tbody></tbody></table>
+  <p class="fine" id="mFine" hidden style="margin-top:10px"></p>
+  <details><summary>So werden die Fotos vergleichbar</summary><ul>
+    <li>Stell das iPhone auf Hüfthöhe auf, etwa drei Meter entfernt, immer an dieselbe Stelle.</li>
+    <li>Nimm den Selbstauslöser und möglichst das gleiche Licht.</li>
+    <li>Trag eng anliegende Kleidung und halte die Arme leicht vom Körper weg.</li>
+    <li>Atme normal aus und zieh den Bauch nicht ein.</li></ul></details>
+  <p class="fine" id="fUse"></p>
+</section>
+
+<section id="p-daten" class="wrap page" hidden>
+  <h1>Profil</h1>
+  <p class="soft" style="margin-top:8px">Einmal ausfüllen. Aus der Größe berechnet die App deinen BMI, vom Startgewicht aus deine Veränderung.</p>
+  <form id="base" novalidate>
+    <div class="two"><label>Startgewicht in kg<input id="bKg" inputmode="decimal" autocomplete="off"></label><label>Gewogen am<input id="bDate" type="date"></label></div>
+    <div class="two"><label>Größe in cm<input id="bCm" inputmode="numeric" autocomplete="off"></label><label>Geschlecht<select id="bSex"><option value="">Auswählen</option><option value="m">Männlich</option><option value="w">Weiblich</option><option value="d">Divers</option></select></label></div>
+    <p class="msg" id="bMsg" role="alert"></p>
+    <button class="go" id="bSave">Profil speichern</button>
+  </form>
+  <div class="day" style="max-width:480px;margin-top:32px">
+    <h2>Sicherung</h2>
+    <p class="soft" id="sText" style="margin-top:8px;font-size:15px"></p>
+    <button class="ghost" id="sMake">Sicherung erstellen</button>
+    <label class="ghost slot" id="sLoad" style="aspect-ratio:auto;font-size:16px;color:var(--acc)" hidden>Sicherung einspielen<input type="file" accept=".zip,application/zip"></label>
+    <p class="soft" id="sMsg" role="status" style="margin-top:10px;font-size:15px"></p>
+  </div>
+</section>
+</main>
+
+<nav class="bar" aria-label="Bereiche"><div>
+<button data-tab="verlauf"><svg class="i" viewBox="0 0 24 24"><path d="M3 7c4 0 4 9 9 9s4-5 9-5"/></svg>Verlauf</button>
+<button data-tab="kalender"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Kalender</button>
+<button id="add" aria-label="Gewicht eintragen"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button data-tab="ziel"><svg class="i" viewBox="0 0 24 24"><path d="M6 21V4M6 5c5-3 7 3 12 0v9c-5 3-7-3-12 0"/></svg>Ziel</button>
+<button data-tab="fotos"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/></svg>Fotos</button>
+</div></nav>
+
+<dialog id="sheet" aria-labelledby="sTitle"><form id="entry" novalidate>
+  <div class="head"><h2 id="sTitle">Gewicht eintragen</h2><button type="button" id="close" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label>Datum<input type="date" id="eDate"></label>
+  <div class="step"><button type="button" id="minus" aria-label="100 Gramm weniger"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><input id="eKg" inputmode="decimal" autocomplete="off" placeholder="0,0" aria-label="Gewicht in Kilogramm"><button type="button" id="plus" aria-label="100 Gramm mehr"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <p id="hint" class="soft"></p>
+  <p class="msg" id="eMsg" role="alert"></p>
+  <button class="go" id="eSave">Speichern</button>
+  <button type="button" id="del">Eintrag löschen</button>
+</form></dialog>
+<dialog id="edit" class="tall" aria-labelledby="edTitle"><div class="box">
+  <div class="head"><h2 id="edTitle"></h2><button type="button" id="edClose" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="soft" style="font-size:15px">Zieh die Linien auf Scheitel, Fußsohlen und Körpermitte. So liegen alle Fotos genau übereinander.</p>
+  <div id="frame"><img alt="Dein Foto"><div class="ln v" data-k="mid" role="slider" tabindex="0" aria-label="Körpermitte"><span>Mitte</span></div><div class="ln h" data-k="top" role="slider" tabindex="0" aria-label="Scheitel"><span>Scheitel</span></div><div class="ln h" data-k="foot" role="slider" tabindex="0" aria-label="Fußsohlen"><span>Fußsohlen</span></div></div>
+  <p class="warn" id="edMsg" role="alert"></p>
+  <button class="go" id="edSave">Foto speichern</button>
+  <div class="row"><label class="slot" id="edNew" style="aspect-ratio:auto;height:44px;color:var(--acc);border:0">Anderes Foto<input type="file" accept="image/*"></label><button type="button" id="edDel" class="warn" style="flex:1">Foto löschen</button></div>
+</div></dialog>
+<dialog id="mass" class="tall" aria-labelledby="mTitle"><div class="box">
+  <div class="head"><h2 id="mTitle"></h2><button type="button" id="mClose" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="soft" id="mHelp" style="font-size:15px"></p>
+  <div id="mBox"><canvas></canvas><svg viewBox="0 0 350 350"></svg></div>
+  <div class="res" id="mRes"></div>
+  <div class="res" id="mTape"><label>Bauch mit Maßband, cm (optional)<input id="tBauch" inputmode="decimal" autocomplete="off"></label><label>Hüfte mit Maßband, cm (optional)<input id="tHuefte" inputmode="decimal" autocomplete="off"></label></div>
+  <p class="warn" id="mMsg2" role="alert"></p>
+  <button class="go" id="mNext"></button>
+</div></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Rückgängig</button></div>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const DAY = 864e5;
+// Tage sind Zeichenketten wie "2026-12-24"; gerechnet wird in UTC, damit die Zeitumstellung nichts verschiebt.
+const num = d => Date.parse(d + 'T00:00:00Z') / DAY;
+const str = n => new Date(n * DAY).toISOString().slice(0, 10);
+const today = () => { const d = new Date(); return str(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY); };
+const say = (d, o) => new Date(num(d) * DAY).toLocaleDateString('de-DE', { timeZone: 'UTC', ...o });
+const f1 = n => n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const signed = n => { const r = Math.round(n * 10) / 10; return r === 0 ? '±0,0' : (r > 0 ? '+' : '−') + f1(Math.abs(r)); };
+const parse = s => { const n = parseFloat(String(s).replace(',', '.')); return /^\s*\d+([.,]\d+)?\s*$/.test(s) ? Math.round(n * 10) / 10 : NaN; };
+const isKg = n => n >= 20 && n <= 400;
+const addMonths = (d, m) => { const x = new Date(num(d) * DAY); return new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + m, 1)).toISOString().slice(0, 10); };
+
+let days = new Map(), base = null, ready = false, col = null, baseRef = null;
+const S = { tab: 'verlauf', view: 'kurve', range: 'monat', anchor: today(), sel: null, cal: today().slice(0, 7) + '-01' };
+
+// ---- Daten ----
+const all = () => {
+  const m = new Map(days);
+  if (base && !m.has(base.date)) m.set(base.date, base.kg);
+  return [...m].map(([date, kg]) => ({ date, kg, n: num(date) })).sort((a, b) => a.n - b.n);
+};
+const bmi = kg => base ? kg / (base.cm / 100) ** 2 : null;
+function span(list) {
+  const a = S.anchor;
+  if (S.range === 'gesamt') return list.length ? [list[0].n, list.at(-1).n] : [num(a), num(a)];
+  if (S.range === 'halbjahr') return [num(addMonths(a, -5)), num(addMonths(a, 1)) - 1];
+  if (S.range === 'monat') return [num(addMonths(a, 0)), num(addMonths(a, 1)) - 1];
+  if (S.range === 'woche') { const n = num(a), mo = n - (new Date(n * DAY).getUTCDay() + 6) % 7; return [mo, mo + 6]; }
+  return [num(a), num(a)];
+}
+function label([a, b]) {
+  const A = str(a), B = str(b), my = { month: 'long', year: 'numeric' };
+  if (S.range === 'gesamt') return a === b ? say(A, my) : say(A, { month: 'short', year: 'numeric' }) + ' bis ' + say(B, { month: 'short', year: 'numeric' });
+  if (S.range === 'halbjahr') return say(A, { month: 'short', year: 'numeric' }) + ' bis ' + say(B, { month: 'short', year: 'numeric' });
+  if (S.range === 'monat') return say(A, my);
+  if (S.range === 'woche') return say(A, { day: 'numeric', month: 'short' }) + ' bis ' + say(B, { day: 'numeric', month: 'short', year: 'numeric' });
+  return say(A, { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+// ---- Verlauf ----
+let pts = [], win = [0, 0], xy = null;
+// Schalter für den 7-Tage-Schnitt; nur eine Anzeigeoption, daher im Browser gemerkt
+let smooth = true;
+try { smooth = localStorage.getItem('gewicht.schnitt') !== 'aus'; } catch {}
+// Mittel aller Einträge aus den sieben Tagen bis einschließlich dieses Tages
+const averages = list => list.map((p, i) => { let t = 0, c = 0; for (let j = i; j >= 0 && list[j].n > p.n - 7; j--) { t += list[j].kg; c++; } return { ...p, kg: t / c }; });
+function verlauf() {
+  const list = all(), day = S.range === 'tag';
+  win = span(list);
+  const inWin = list.filter(p => p.n >= win[0] && p.n <= win[1]);
+  // Im Tagesfilter schiebt der Regler von Tag zu Tag, sonst durch die Einträge im Zeitraum.
+  pts = day ? list : inWin;
+  if (day) S.sel = S.anchor;
+  else if (!inWin.some(p => p.date === S.sel)) S.sel = inWin.at(-1)?.date ?? null;
+  const i = pts.findIndex(p => p.date === S.sel), p = pts[i], tab = S.view === 'tabelle';
+
+  for (const b of $('view').children) b.setAttribute('aria-pressed', b.dataset.v === S.view);
+  for (const b of $('range').children) b.setAttribute('aria-pressed', b.dataset.v === S.range);
+  $('read').hidden = $('chart').style.display = '';
+  $('read').hidden = tab; $('chart').style.display = tab ? 'none' : ''; $('slide').hidden = tab;
+  document.querySelector('.under').style.marginTop = tab ? '14px' : '';
+  $('avgRow').hidden = tab || list.length < 2; $('avg').setAttribute('aria-checked', smooth);
+  const mean = smooth && p && averages(list).find(q => q.date === p.date);
+  $('avgText').textContent = '7-Tage-Schnitt' + (mean ? ` ${f1(mean.kg)} kg` : '');
+  $('slide').max = Math.max(pts.length - 1, 0); $('slide').value = i < 0 ? 0 : i; $('slide').disabled = pts.length < 2;
+  $('slide').setAttribute('aria-valuetext', p ? `${say(p.date, { day: 'numeric', month: 'long' })}, ${f1(p.kg)} kg` : 'Kein Eintrag');
+  readout(p, list);
+
+  $('period').textContent = label(win);
+  $('prev').disabled = S.range === 'gesamt' || !list.length || win[0] <= list[0].n;
+  $('next').disabled = S.range === 'gesamt' || win[1] >= num(today());
+
+  $('empty').hidden = !ready || inWin.length > 0;
+  $('emptyText').textContent = !base ? 'Leg zuerst dein Profil an: Startgewicht, Größe und Geschlecht.' : 'In diesem Zeitraum gibt es noch keinen Eintrag.';
+  $('emptyGo').textContent = base ? 'Gewicht eintragen' : 'Profil ausfüllen';
+
+  $('stats').hidden = tab || inWin.length < 2;
+  if (inWin.length > 1) {
+    const ks = inWin.map(p => p.kg);
+    $('stats').innerHTML = [['Veränderung', signed(ks.at(-1) - ks[0])], ['Niedrigstes', f1(Math.min(...ks))], ['Höchstes', f1(Math.max(...ks))]]
+      .map(([a, b]) => `<div><dt>${a}</dt><dd>${b} <small>kg</small></dd></div>`).join('');
+  }
+  $('table').hidden = !tab || !inWin.length;
+  if (tab) $('table').tBodies[0].replaceChildren(...inWin.map(p => {
+    const tr = document.createElement('tr'), before = list[list.findIndex(q => q.date === p.date) - 1], b = document.createElement('button');
+    b.textContent = say(p.date, { weekday: 'short', day: 'numeric', month: 'short', ...(p.date.slice(0, 4) !== today().slice(0, 4) && { year: '2-digit' }) });
+    b.setAttribute('aria-label', b.textContent + ' ändern'); b.onclick = () => openSheet(p.date);
+    const cell = c => { const td = document.createElement('td'); td.append(c); tr.append(td); };
+    const w = document.createElement('b'); w.textContent = f1(p.kg);
+    cell(b); cell(w); cell(base ? f1(bmi(p.kg)) : '–'); cell(before ? signed(p.kg - before.kg) : 'Start');
+    return tr;
+  }).reverse());
+  if (!tab) draw(list, p);
+}
+function readout(p, list) {
+  $('when').textContent = p ? say(p.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : S.range === 'tag' ? say(S.anchor, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  $('kg').innerHTML = `${p ? f1(p.kg) : '–'}<small>kg</small>`;
+  $('bmi').innerHTML = p && base ? `<small>BMI</small> ${f1(bmi(p.kg))}` : '';
+  $('delta').textContent = !p || !base ? '' : p.date === base.date ? 'Dein Startgewicht' : p.date > base.date ? `${signed(p.kg - base.kg)} kg seit ${say(base.date, { day: 'numeric', month: 'long', year: 'numeric' })}` : '';
+}
+// Kurve ohne Überschwinger (monotone kubische Interpolation)
+function path(P) {
+  if (P.length < 2) return '';
+  const n = P.length, s = [], m = [];
+  for (let i = 0; i < n - 1; i++) s[i] = (P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0]);
+  for (let i = 0; i < n; i++) m[i] = i === 0 ? s[0] : i === n - 1 ? s[n - 2] : s[i - 1] * s[i] <= 0 ? 0 : 2 * s[i - 1] * s[i] / (s[i - 1] + s[i]);
+  let d = `M${P[0]}`;
+  for (let i = 0; i < n - 1; i++) { const h = (P[i + 1][0] - P[i][0]) / 3; d += `C${P[i][0] + h},${P[i][1] + m[i] * h} ${P[i + 1][0] - h},${P[i + 1][1] - m[i + 1] * h} ${P[i + 1]}`; }
+  return d;
+}
+// Datumslinien: Tage, Wochen oder Monatsanfänge, je nach Länge des Zeitraums
+function dateTicks(a, b, fit) {
+  const len = b - a, out = [];
+  if (len <= 7) { for (let n = a; n <= b; n++) out.push([n, say(str(n), { day: 'numeric' }) + '.']); return out.map(([n, t]) => [n, t.replace('..', '.')]); }
+  if (len <= 62) { const step = len <= 31 ? 7 : 14; for (let n = a; n <= b; n += step) out.push([n, say(str(n), { day: 'numeric', month: 'short' })]); return out; }
+  const step = [1, 2, 3, 6, 12, 24, 60].find(m => len / 30.4 / m <= fit) ?? 120;
+  let d = addMonths(str(a), 0); if (num(d) < a) d = addMonths(d, 1);
+  for (; num(d) <= b; d = addMonths(d, step)) out.push([num(d), step >= 12 ? say(d, { month: '2-digit', year: 'numeric' }) : say(d, { month: 'short', ...(d.slice(5, 7) === '01' && { year: '2-digit' }) })]);
+  return out;
+}
+// Feines Raster: senkrecht Datum, waagrecht runde Kilowerte
+function grid(W, H, a, b, ks, right = 22) {
+  const x0 = 54, x1 = W - right, y0 = 14, y1 = H - 30, X = n => x0 + (n - a) / (b - a) * (x1 - x0);
+  let s = dateTicks(a, b, W < 500 ? 6 : 10).map(([n, t]) => `<line class="grid" x1="${X(n)}" x2="${X(n)}" y1="${y0}" y2="${y1}"/><text x="${X(n)}" y="${H - 8}" text-anchor="middle">${t}</text>`).join('');
+  if (!ks.length) return { X, y1, s: s + `<line class="grid" x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}"/>` };
+  const mid = (Math.min(...ks) + Math.max(...ks)) / 2, r = Math.max(Math.max(...ks) - Math.min(...ks), 1.6);
+  const step = [.5, 1, 2, 5, 10, 20, 50].find(t => r / t <= 5) ?? 100;
+  const lo = Math.floor((mid - r / 2) / step), hi = Math.ceil((mid + r / 2) / step), Y = k => y0 + (hi * step - k) / ((hi - lo) * step) * (y1 - y0);
+  for (let i = lo; i <= hi; i++) { const k = i * step; s += `<line class="grid" x1="${x0}" x2="${x1}" y1="${Y(k)}" y2="${Y(k)}"/><text x="${x0 - 10}" y="${Y(k) + 4.5}" text-anchor="end">${step < 1 ? f1(k) : k}</text>`; }
+  return { X, Y, y1, s };
+}
+function draw(list, p) {
+  const svg = $('chart'), W = svg.clientWidth, H = svg.clientHeight;
+  if (!W) return;
+  let [a, b] = win;
+  if (S.range === 'tag') { a -= 3; b += 3; }
+  if (a === b) { a -= 3; b += 3; }
+  const inside = list.filter(q => q.n >= a && q.n <= b), mean = smooth ? averages(list).filter(q => q.n >= a && q.n <= b) : [];
+  svg.classList.toggle('smooth', mean.length > 1);
+  const { X, Y, y1, s: raster } = grid(W, H, a, b, [...inside, ...mean].map(q => q.kg));
+  if (!inside.length) { svg.innerHTML = raster; xy = null; return; }
+  let s = raster;
+  const P = inside.map(q => [X(q.n), Y(q.kg)]), line = path(P);
+  if (line) s += `<path class="hill" d="${line}V${y1}H${P[0][0]}Z"/><path class="line" d="${line}"/>`;
+  if (inside.length <= 45) s += inside.map(q => `<circle class="dot${S.range === 'tag' && q.date !== S.sel ? ' dim' : ''}" cx="${X(q.n)}" cy="${Y(q.kg)}" r="2.4"/>`).join('');
+  if (mean.length > 1) s += `<path class="avg" d="${path(mean.map(q => [X(q.n), Y(q.kg)]))}"/>`;
+  if (p) s += `<line class="mark" x1="${X(p.n)}" x2="${X(p.n)}" y1="${Y(p.kg)}" y2="${y1}"/><circle class="sel" cx="${X(p.n)}" cy="${Y(p.kg)}" r="6"/>`;
+  svg.innerHTML = s; xy = { X };
+}
+const select = i => { const p = pts[i]; if (!p || p.date === S.sel) return; S.sel = p.date; if (S.range === 'tag') S.anchor = p.date; verlauf(); };
+$('slide').oninput = e => select(+e.target.value);
+const drag = e => {
+  if (!xy || (e.type === 'pointermove' && !e.buttons)) return;
+  const x = e.clientX - $('chart').getBoundingClientRect().left;
+  let best = 0; pts.forEach((p, i) => { if (Math.abs(xy.X(p.n) - x) < Math.abs(xy.X(pts[best].n) - x)) best = i; });
+  select(best);
+};
+$('chart').onpointerdown = drag; $('chart').onpointermove = drag;
+$('avg').onclick = () => { smooth = !smooth; try { localStorage.setItem('gewicht.schnitt', smooth ? 'an' : 'aus'); } catch {} verlauf(); };
+$('view').onclick = e => { const v = e.target.dataset.v; if (v) { S.view = v; verlauf(); } };
+$('range').onclick = e => { const v = e.target.dataset.v; if (v) { if (S.sel) S.anchor = S.sel; S.range = v; verlauf(); } };
+function shift(dir) {
+  if (S.range === 'halbjahr') S.anchor = addMonths(S.anchor, 6 * dir);
+  else if (S.range === 'monat') S.anchor = addMonths(S.anchor, dir);
+  else S.anchor = str(num(S.anchor) + dir * (S.range === 'woche' ? 7 : 1));
+  if (S.anchor > today()) S.anchor = today();
+  S.sel = null; verlauf();
+}
+$('prev').onclick = () => shift(-1); $('next').onclick = () => shift(1);
+$('emptyGo').onclick = () => base ? openSheet(S.range === 'tag' ? S.anchor : str(Math.min(win[1], num(today())))) : go('daten');
+
+// ---- Kalender ----
+$('cMonth').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i}">${new Date(Date.UTC(2024, i, 1)).toLocaleDateString('de-DE', { month: 'long', timeZone: 'UTC' })}</option>`).join('');
+function kalender() {
+  const t = today(), y = +S.cal.slice(0, 4), first = num(S.cal), len = num(addMonths(S.cal, 1)) - first, lead = (new Date(first * DAY).getUTCDay() + 6) % 7;
+  const from = Math.min(+t.slice(0, 4) - 10, y, all()[0] ? +all()[0].date.slice(0, 4) : y);
+  $('cYear').innerHTML = Array.from({ length: +t.slice(0, 4) - from + 1 }, (_, i) => `<option>${from + i}</option>`).reverse().join('');
+  $('cYear').value = y; $('cMonth').value = +S.cal.slice(5, 7) - 1;
+  $('cNext').disabled = addMonths(S.cal, 1) > t;
+  const map = new Map(all().map(p => [p.date, p.kg]));
+  $('grid').replaceChildren(...['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(d => Object.assign(document.createElement('span'), { textContent: d })), ...Array.from({ length: len }, (_, i) => {
+    const d = str(first + i), kg = map.get(d), b = document.createElement('button');
+    b.innerHTML = `${i + 1}<b>${kg ? f1(kg) : ''}</b>`; b.disabled = d > t; b.dataset.d = d;
+    b.className = [kg && 'has', base?.date === d && 'start', d === t && 'today'].filter(Boolean).join(' ');
+    b.setAttribute('aria-label', say(d, { day: 'numeric', month: 'long', year: 'numeric' }) + (kg ? `, ${f1(kg)} kg` : ', kein Eintrag'));
+    if (!i) b.style.gridColumnStart = lead + 1;
+    b.onclick = () => openSheet(d);
+    return b;
+  }));
+}
+const cal = m => { S.cal = m > today() ? today().slice(0, 7) + '-01' : m; kalender(); };
+$('cPrev').onclick = () => cal(addMonths(S.cal, -1)); $('cNext').onclick = () => cal(addMonths(S.cal, 1));
+$('cMonth').onchange = $('cYear').onchange = () => cal(`${$('cYear').value}-${String(+$('cMonth').value + 1).padStart(2, '0')}-01`);
+
+// ---- Eintragen ----
+let toastTimer;
+function toast(text, undo, name = 'Rückgängig') {
+  const [t, b] = $('toast').children; t.textContent = text; b.hidden = !undo; b.textContent = name;
+  b.onclick = () => { $('toast').hidden = true; undo(); };
+  $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, undo ? 7000 : 3000);
+}
+async function store(job) {
+  if (!ready) throw new Error('Der Speicher ist noch nicht verbunden. Versuch es gleich noch einmal.');
+  let t; const slow = new Promise((_, no) => { t = setTimeout(() => no(new Error('Keine Verbindung zum Speicher. Prüfe dein Internet und speichere noch einmal.')), 12000); });
+  try { await Promise.race([job(), slow]); }
+  catch (e) { throw e.code ? new Error(e.code === 'quota_exceeded' ? 'Der Speicher ist voll.' : 'Das wurde nicht gespeichert. Versuch es noch einmal.') : e; }
+  finally { clearTimeout(t); }
+}
+function fill(date) {
+  const list = all(), own = list.find(p => p.date === date), prev = list.filter(p => p.date < date).at(-1) ?? list[0];
+  $('eKg').value = own ? f1(own.kg) : prev ? f1(prev.kg) : '';
+  $('sTitle').textContent = own ? 'Gewicht ändern' : 'Gewicht eintragen';
+  $('hint').textContent = own ? 'Für diesen Tag gibt es schon einen Eintrag.' : prev ? `Vorschlag vom ${say(prev.date, { day: 'numeric', month: 'long', year: 'numeric' })}` : '';
+  $('del').hidden = !days.has(date); $('eMsg').textContent = '';
+}
+function openSheet(date) { $('eDate').max = today(); $('eDate').value = date; fill(date); $('sheet').showModal(); $('eSave').focus({ preventScroll: true }); }
+$('eDate').onchange = e => e.target.value && fill(e.target.value);
+$('eKg').onfocus = e => e.target.select();
+const step = d => { const n = parse($('eKg').value); if (n >= 0) $('eKg').value = f1(n + d); };
+$('minus').onclick = () => step(-.1); $('plus').onclick = () => step(.1);
+$('close').onclick = () => $('sheet').close();
+$('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').close(); };
+$('entry').onsubmit = async e => {
+  e.preventDefault();
+  const date = $('eDate').value, kg = parse($('eKg').value);
+  if (!date || date > today()) return void ($('eMsg').textContent = 'Wähle ein Datum, das nicht in der Zukunft liegt.');
+  if (!isKg(kg)) return void ($('eMsg').textContent = 'Gib ein Gewicht zwischen 20 und 400 kg ein.');
+  $('eSave').disabled = true; $('eSave').textContent = 'Speichert …'; $('eMsg').textContent = '';
+  try {
+    await store(() => col.doc(date).set({ kg }));
+    S.anchor = S.sel = date; $('sheet').close(); render(); toast(`${f1(kg)} kg gespeichert`);
+  } catch (x) { $('eMsg').textContent = x.message; }
+  $('eSave').disabled = false; $('eSave').textContent = 'Speichern';
+};
+$('del').onclick = async () => {
+  const date = $('eDate').value, kg = days.get(date);
+  try { await store(() => col.doc(date).delete()); $('sheet').close(); toast('Eintrag gelöscht', () => store(() => col.doc(date).set({ kg })).catch(x => toast(x.message))); }
+  catch (x) { $('eMsg').textContent = x.message; }
+};
+$('add').onclick = () => openSheet(today());
+
+// ---- Ziel und Prognose ----
+let goal = null, goalRef = null, zDirty = false, zOpen = false;
+// Tempo in kg pro Tag: Ausgleichsgerade durch die Einträge. Braucht mindestens eine Woche Abstand.
+function pace(list) {
+  if (list.length < 2 || list.at(-1).n - list[0].n < 7) return null;
+  const mn = list.reduce((t, p) => t + p.n, 0) / list.length, mk = list.reduce((t, p) => t + p.kg, 0) / list.length;
+  return list.reduce((t, p) => t + (p.n - mn) * (p.kg - mk), 0) / list.reduce((t, p) => t + (p.n - mn) ** 2, 0);
+}
+// Best und Worst Case: das Tempo aller Abschnitte von vier Wochen (bei wenigen Einträgen länger),
+// davon die 10-%- und 90-%-Grenze, damit einzelne Ausreißer die Spanne nicht bestimmen.
+function spread(list) {
+  for (const len of [28, 56, 84, 14]) {
+    const v = list.map((p, i) => { const w = list.slice(0, i + 1).filter(q => q.n > p.n - len); return w.length > 2 && p.n - w[0].n >= Math.max(len / 2, 7) ? pace(w) : null; }).filter(x => x != null).sort((a, b) => a - b);
+    if (v.length < 3) continue;
+    const q = t => { const i = t * (v.length - 1), k = Math.floor(i); return v[k] + (v[Math.min(k + 1, v.length - 1)] - v[k]) * (i - k); };
+    return { weeks: len / 7, low: q(.1), high: q(.9) };
+  }
+  return null;
+}
+function forecast(list, g) {
+  const last = list.at(-1).n, end = num(g.date), slope = pace(list);
+  if (slope == null) return null;
+  // Startpunkt ist der Schnitt der letzten sieben Tage, damit ein Ausreißer die Prognose nicht verschiebt.
+  const week = list.filter(p => p.n > last - 7), at = m => week.reduce((t, p) => t + p.kg + m * (last - p.n), 0) / week.length;
+  const now = at(slope), dir = Math.sign(g.kg - base.kg) || Math.sign(g.kg - now) || -1;
+  const month = list.filter(p => p.n > last - 28), quick = list[0].n < last - 42 && month.length > 3 && month.at(-1).n - month[0].n >= 14 ? pace(month) : null;
+  const hit = m => m * dir > 0 ? last + Math.ceil((g.kg - now) / m - 1e-6) : null, land = m => now + m * (end - last);
+  const sp = spread(list), lo = sp && Math.min(sp.low, slope), hi = sp && Math.max(sp.high, slope), [b, w] = dir < 0 ? [lo, hi] : [hi, lo];
+  const range = sp && end > last && Math.abs(land(b) - land(w)) >= .2 && Math.min(land(b), land(w)) >= 30 ? { weeks: sp.weeks, best: land(b), worst: land(w), bestHit: hit(b), worstHit: hit(w) } : null;
+  return { last, end, slope, now, dir, range, land: land(slope), need: end > last ? (g.kg - now) / (end - last) : null,
+    quick: quick == null ? null : at(quick) + quick * (end - last), done: (list.at(-1).kg - g.kg) * dir >= 0,
+    hit: hit(slope) };
+}
+const f2 = n => (Math.abs(n) < .005 ? '±' : n > 0 ? '+' : '−') + Math.abs(n).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const long = d => say(d, { day: 'numeric', month: 'long', year: 'numeric' });
+function ziel() {
+  const form = ready && base && (!goal || zOpen);
+  $('zNeed').hidden = !ready || !!base; $('zForm').hidden = !form; $('zView').hidden = !base || !goal || zOpen;
+  $('zTitle').textContent = !goal || !base ? 'Ziel' : zOpen ? 'Ziel ändern' : `Ziel ${f1(goal.kg)} kg bis ${say(goal.date, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  $('zTitle').className = $('zView').hidden ? '' : 'small';
+  $('zDel').hidden = !goal; $('zDate').min = str(num(today()) + 1);
+  if (form && !zDirty) { $('zKg').value = goal ? f1(goal.kg) : ''; $('zBmi').value = goal ? f1(bmi(goal.kg)) : ''; $('zDate').value = goal?.date ?? ''; $('zMsg').textContent = ''; low(); }
+  if ($('zView').hidden) return;
+  const list = all(), f = forecast(list, goal), cur = list.at(-1), over = num(goal.date) <= num(today()), rows = [];
+  const gap = k => { const d = Math.round((k - goal.kg) * 10) / 10; return d === 0 ? 'genau auf deinem Ziel' : `${f1(Math.abs(d))} kg ${d > 0 ? 'über' : 'unter'} deinem Ziel`; };
+  if (over) {
+    $('zState').textContent = (cur.kg - goal.kg) * (Math.sign(goal.kg - base.kg) || -1) >= 0 ? 'Ziel erreicht' : 'Zieldatum vorbei';
+    $('zText').textContent = `Dein letzter Eintrag liegt mit ${f1(cur.kg)} kg ${gap(cur.kg)}. Leg ein neues Zieldatum fest, um wieder eine Prognose zu sehen.`;
+  } else if (!f) {
+    $('zState').textContent = 'Noch keine Prognose';
+    $('zText').textContent = 'Dafür braucht die App mindestens zwei Einträge, die eine Woche auseinanderliegen.';
+  } else {
+    const ok = (f.land - goal.kg) * f.dir >= -.5, bodyless = f.land < 30;
+    $('zState').textContent = f.done ? 'Ziel erreicht' : ok ? 'Auf Kurs' : 'Nicht auf Kurs';
+    $('zText').textContent = bodyless ? 'Das Zieldatum liegt zu weit weg, um dein bisheriges Tempo sinnvoll fortzuschreiben.'
+      : `Mit deinem bisherigen Tempo landest du am ${long(goal.date)} bei etwa ${f1(f.land)} kg, BMI ${f1(bmi(f.land))}. Das ist ${gap(f.land)}.`;
+    // Gesamttempo und jüngstes Tempo können verschiedene Antworten geben; das gehört in den Haupttext.
+    if (!f.done && !bodyless && f.quick >= 30 && ok !== ((f.quick - goal.kg) * f.dir >= -.5)) $('zText').textContent += ` In den letzten 4 Wochen warst du ${ok ? 'langsamer' : 'schneller'}: Damit wären es ${f1(f.quick)} kg.`;
+  }
+  rows.push(['Ziel', `${f1(goal.kg)} kg, BMI ${f1(bmi(goal.kg))}`]);
+  const a0 = num(base.date), t = num(today()), g1 = num(goal.date);
+  if (!over && t >= a0 && g1 > a0) rows.push(['Soll für heute', f1(base.kg + (goal.kg - base.kg) * (t - a0) / (g1 - a0)) + ' kg']);
+  rows.push(['Letzter Eintrag', f1(cur.kg) + ' kg']);
+  if (f && !over) {
+    rows.push(['Bisheriges Tempo', f2(f.slope * 7) + ' kg pro Woche']);
+    if (!f.done) {
+      if (f.need != null) rows.push(['Nötiges Tempo ab jetzt', f2(f.need * 7) + ' kg pro Woche']);
+    }
+    if (f.quick >= 30) rows.push(['Prognose nach letzten 4 Wochen', f1(f.quick) + ' kg']);
+  }
+  const show = f && !over && f.land >= 30, day = h => f.done ? 'erreicht' : h == null || h - f.last > 3650 ? 'nie' : say(str(h), { day: 'numeric', month: 'short', year: '2-digit' });
+  $('zCases').hidden = !show; $('zBand').hidden = !show || !f.range;
+  if (show) $('zCases').tBodies[0].innerHTML = [f.range && ['Best Case', f.range.best, f.range.bestHit], ['Aktueller Trend', f.land, f.hit], f.range && ['Worst Case', f.range.worst, f.range.worstHit]].filter(Boolean)
+    .map(([n, k, h]) => `<tr><td>${n}</td><td><b>${f1(k)}</b> kg</td><td>${day(h)}</td></tr>`).join('');
+  $('zRows').replaceChildren(...rows.map(([k, v]) => { const d = document.createElement('div'); d.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v })); return d; }));
+  $('zFine').textContent = f && !over ? `Der Trend führt dein durchschnittliches Tempo seit dem ${long(list[0].date)} geradlinig fort. Beim Abnehmen wird das Tempo oft mit der Zeit langsamer.` + (f.range ? ` Best und Worst Case nehmen an, dass du so schnell oder so langsam weitermachst wie in deinen besten und schwächsten ${f.range.weeks} Wochen, ohne einzelne Ausreißer.` : ' Best und Worst Case erscheinen, sobald genug Einträge über mehrere Wochen da sind.') : '';
+  drawGoal(list, f, over);
+}
+function drawGoal(list, f, over) {
+  const svg = $('zChart'), W = svg.clientWidth, H = svg.clientHeight;
+  if (!W) return;
+  const a = Math.min(list[0].n, num(base.date)), b = Math.max(num(goal.date), list.at(-1).n, a + 7), show = f && !over && f.land >= 30;
+  const { X, Y, y1, s: raster } = grid(W, H, a, b, [...list.map(p => p.kg), goal.kg, base.kg, ...(show ? [f.land] : []), ...(show && f.range ? [f.range.best, f.range.worst] : [])], 92);
+  const P = list.map(p => [X(p.n), Y(p.kg)]), line = path(P), gx = X(num(goal.date)), gy = Y(goal.kg);
+  let s = raster + `<line class="plan" x1="${X(num(base.date))}" y1="${Y(base.kg)}" x2="${gx}" y2="${gy}"/>`;
+  s += line ? `<path class="hill" d="${line}V${y1}H${P[0][0]}Z"/><path class="line" d="${line}"/>` : `<circle class="dot" cx="${P[0][0]}" cy="${P[0][1]}" r="3"/>`;
+  const tags = [[gy, `Ziel ${f1(goal.kg)}`]];
+  if (show) {
+    const x = X(f.last), y = Y(f.now), ly = Y(f.land);
+    if (f.range) {
+      const by = Y(f.range.best), wy = Y(f.range.worst);
+      s += `<path class="band" d="M${x} ${y}L${gx} ${by}V${wy}Z"/>` + [by, wy].map(e => `<line class="edge" x1="${x}" y1="${y}" x2="${gx}" y2="${e}"/><circle class="case" cx="${gx}" cy="${e}" r="2.5"/>`).join('');
+      tags.push([by, `Best ${f1(f.range.best)}`], [wy, `Worst ${f1(f.range.worst)}`]);
+    }
+    s += `<line class="fore" x1="${x}" y1="${y}" x2="${gx}" y2="${ly}"/><circle class="sel" cx="${gx}" cy="${ly}" r="5"/>`;
+    tags.push([ly, `Trend ${f1(f.land)}`]);
+  }
+  // Beschriftungen rechts neben der Kurve, mit Mindestabstand untereinander
+  tags.sort((p, q) => p[0] - q[0]);
+  const gapY = 17; let min = 12;
+  for (const t of tags) { t[0] = Math.max(t[0] + 4.5, min); min = t[0] + gapY; }
+  let max = y1; for (const t of tags.slice().reverse()) { t[0] = Math.min(t[0], max); max = t[0] - gapY; }
+  s += tags.map(([y, t]) => `<text class="end" x="${gx + 12}" y="${y}">${t}</text>`).join('');
+  svg.innerHTML = s + `<circle class="goal" cx="${gx}" cy="${gy}" r="3.5"/>`;
+}
+const low = () => { const k = parse($('zKg').value); $('zLow').hidden = !(isKg(k) && base && bmi(k) < 18.5); };
+$('zKg').oninput = () => { zDirty = true; const k = parse($('zKg').value); $('zBmi').value = isKg(k) ? f1(bmi(k)) : ''; low(); };
+$('zBmi').oninput = () => { zDirty = true; const v = parse($('zBmi').value); $('zKg').value = v >= 10 && v <= 80 ? f1(v * (base.cm / 100) ** 2) : ''; low(); };
+$('zDate').oninput = () => { zDirty = true; };
+$('zEdit').onclick = () => { zOpen = true; zDirty = false; render(); scrollTo(0, 0); };
+$('zGo').onclick = () => go('daten');
+$('zForm').onsubmit = async e => {
+  e.preventDefault();
+  const g = { kg: parse($('zKg').value), date: $('zDate').value };
+  const err = !isKg(g.kg) ? 'Gib ein Zielgewicht zwischen 20 und 400 kg oder einen passenden BMI ein.' : !g.date || g.date <= today() ? 'Wähle ein Zieldatum in der Zukunft.' : num(g.date) - num(today()) > 3660 ? 'Wähle ein Zieldatum innerhalb der nächsten zehn Jahre.' : '';
+  $('zMsg').textContent = err; if (err) return;
+  $('zSave').disabled = true;
+  try { await store(() => goalRef.set(g)); goal = g; zDirty = zOpen = false; render(); scrollTo(0, 0); toast('Ziel gespeichert'); }
+  catch (x) { $('zMsg').textContent = x.message; }
+  $('zSave').disabled = false;
+};
+$('zDel').onclick = async () => {
+  const old = goal;
+  try { await store(() => goalRef.delete()); goal = null; zDirty = zOpen = false; render(); toast('Ziel gelöscht', () => store(() => goalRef.set(old)).catch(x => toast(x.message))); }
+  catch (x) { $('zMsg').textContent = x.message; }
+};
+
+// ---- Fotos ----
+// Jedes Foto wird mit drei Marken gespeichert (Scheitel, Sohle, Mitte, als Anteil am Bild).
+// Damit legt place() alle Fotos deckungsgleich in einen Rahmen 3:5; Scheitel bei 6 %, Sohle bei 94 % der Höhe.
+const VIEWS = { vorne: 'Vorne', seite: 'Seite', hinten: 'Hinten' }, HEAD = .06, BODY = .88;
+let shots = new Map(), assets = null, fotoCol = null, fotoReady = false, usedText = '';
+const F = { view: 'vorne', mode: 'film', day: today(), pos: 0, wipe: .5, frames: [], timer: 0 };
+const ICON = { play: '<svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>', stop: '<svg class="i" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>' };
+const okMark = m => m && [m.top, m.foot, m.mid].every(v => v >= 0 && v <= 1) && m.foot - m.top > .1;
+const shot = (d, v) => { const x = shots.get(d)?.[v]; return x && /^[\w-]+$/.test(x.id) ? { id: x.id, ...(okMark(x) ? { top: x.top, foot: x.foot, mid: x.mid } : { top: .06, foot: .94, mid: .5 }) } : null; };
+const shotDays = v => [...shots.keys()].filter(d => shot(d, v)).sort();
+
+const pics = new Map();
+// In Claude liegen Fotos unter /_blob/, in der eigenständigen App im Speicher des iPhones (lokal.js).
+const LOKAL = window.lokal ?? null;
+const picUrl = async id => LOKAL ? LOKAL.src(id) : '/_blob/' + id;
+const free = u => { if (u.startsWith('blob:')) URL.revokeObjectURL(u); };
+function load(src) {
+  if (pics.has(src)) { const x = pics.get(src); pics.delete(src); pics.set(src, x); return x; }
+  const entry = { img: null, bad: false };
+  entry.done = new Promise(res => { const i = new Image(); const bad = () => { entry.bad = true; res(null); }; i.onerror = bad; picUrl(src).then(u => { i.onload = () => { free(u); entry.img = i; res(i); }; i.src = u; }, bad); });
+  pics.set(src, entry);
+  if (pics.size > 60) pics.delete(pics.keys().next().value);
+  return entry;
+}
+const pic = m => load(m.id);
+function place(c, W, H, img, m, crop = [0, 0, 1, 1]) {
+  // crop: Ausschnitt des Rahmens, der die Fläche füllt
+  const [x0, y0, x1, y1] = crop, fw = W / (x1 - x0), fh = H / (y1 - y0), k = BODY * fh / ((m.foot - m.top) * img.naturalHeight);
+  c.drawImage(img, fw / 2 - m.mid * img.naturalWidth * k - x0 * fw, HEAD * fh - m.top * img.naturalHeight * k - y0 * fh, img.naturalWidth * k, img.naturalHeight * k);
+}
+function surface(cv) {
+  const q = Math.min(devicePixelRatio || 1, 2), W = Math.round(cv.clientWidth * q), H = Math.round(cv.clientHeight * q);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const c = cv.getContext('2d'); c.globalAlpha = 1; c.clearRect(0, 0, W, H); return [c, W, H];
+}
+const weightAt = d => { const p = all().filter(p => p.n <= num(d) && p.n > num(d) - 7).at(-1); return p ? f1(p.kg) + ' kg' : ''; };
+const short = d => say(d, { day: 'numeric', month: 'short', year: 'numeric' });
+
+function fotos() {
+  $('fMsg').textContent = assets || !ready ? '' : 'Fotos lassen sich hier gerade nicht speichern.';
+  for (const id of ['fView', 'fMode']) for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === (id === 'fView' ? F.view : F.mode));
+  $('film').hidden = !shots.size;
+  let ds = shotDays(F.view);
+  // Lange Reihen werden gleichmäßig ausgedünnt, damit der Zeitraffer flüssig lädt.
+  if (ds.length > 90) ds = Array.from({ length: 90 }, (_, i) => ds[Math.round(i * (ds.length - 1) / 89)]);
+  const key = ds.join(), fresh = key !== F.key; F.key = key; F.frames = ds;
+  if (fresh && !F.timer) F.pos = Math.max(ds.length - 1, 0);
+  F.pos = Math.min(F.pos, Math.max(ds.length - 1, 0));
+  $('fSlide').max = Math.max(ds.length - 1, 0); $('fSlide').disabled = $('play').disabled = ds.length < 2;
+  $('fDate').max = today(); $('fDate').value = F.day;
+  $('slots').replaceChildren(...Object.entries(VIEWS).map(([v, name]) => slot(v, name)));
+  $('mOpen').hidden = !(shot(F.day, 'vorne') && shot(F.day, 'seite'));
+  $('mOpen').textContent = shots.get(F.day)?.mass ? 'Schätzung von Bauch und Hüfte ändern' : 'Bauch und Hüfte schätzen';
+  masse();
+  $('fUse').textContent = (LOKAL ? 'Die Fotos liegen nur auf diesem Gerät. Erstelle im Profil regelmäßig eine Sicherung.' : 'Die Fotos liegen in deinem Claude-Konto. Niemand sonst sieht sie, solange du die App nicht teilst.') + usedText;
+  paint();
+}
+function slot(v, name) {
+  const m = shot(F.day, v), el = document.createElement(m ? 'button' : 'label');
+  el.className = 'slot' + (m ? ' full' : '');
+  const t = document.createElement('span'); t.textContent = name;
+  if (m) {
+    const cv = document.createElement('canvas'); el.append(cv, t); el.setAttribute('aria-label', name + ' ansehen oder ändern');
+    pic(m).done.then(i => { if (i && cv.isConnected) { const [c, W, H] = surface(cv); place(c, W, H, i, m); } else if (!i) t.textContent = name + ' fehlt'; });
+    el.onclick = () => openEdit(v, null);
+  } else {
+    el.innerHTML = '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'; el.append(t);
+    const f = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', disabled: !assets || !fotoReady });
+    f.setAttribute('aria-label', `Foto ${name} aufnehmen oder auswählen`);
+    f.onchange = () => f.files[0] && openEdit(v, f.files[0]); el.append(f);
+  }
+  return el;
+}
+function paint() {
+  const cv = $('stage').firstElementChild, ds = F.frames;
+  $('play').innerHTML = F.timer ? ICON.stop : ICON.play; $('play').setAttribute('aria-label', F.timer ? 'Anhalten' : 'Zeitraffer abspielen');
+  $('play').style.visibility = F.mode === 'film' ? '' : 'hidden';
+  const wipe = F.mode === 'wisch' && ds.length > 1; $('wipe').hidden = !wipe; $('wipe').style.left = F.wipe * 100 + '%';
+  const [L, R] = $('cap').children;
+  if (!cv.clientWidth) return;
+  const [c, W, H] = surface(cv);
+  if (!ds.length) { L.textContent = `Noch kein Foto von ${F.view === 'seite' ? 'der Seite' : F.view}.`; R.textContent = ''; return; }
+  const i = Math.floor(F.pos), part = F.pos - i, near = Math.round(F.pos);
+  $('fSlide').value = near; $('fSlide').setAttribute('aria-valuetext', short(ds[near]));
+  const put = (k, a, clip) => {
+    const m = shot(ds[k], F.view), e = pic(m);
+    if (!e.img) { if (!e.bad) e.done.then(() => S.tab === 'fotos' && !F.timer && paint()); return; }
+    c.save(); if (clip) { c.beginPath(); c.rect(clip[0], 0, clip[1], H); c.clip(); }
+    c.globalAlpha = a; place(c, W, H, e.img, m); c.restore();
+  };
+  if (wipe) {
+    put(near, 1); put(0, 1, [0, F.wipe * W]);
+    L.textContent = `${short(ds[0])}  ${weightAt(ds[0])}`; R.textContent = `${short(ds[near])}  ${weightAt(ds[near])}`;
+  } else {
+    put(i, 1);
+    if (part > 0 && i + 1 < ds.length) { const t = Math.max(0, (part - .45) / .55); if (t) put(i + 1, t * t * (3 - 2 * t)); }
+    L.textContent = short(ds[near]); R.textContent = weightAt(ds[near]);
+  }
+}
+function stop() { if (F.timer) cancelAnimationFrame(F.timer); F.timer = 0; }
+$('play').onclick = async () => {
+  if (F.timer) { stop(); F.pos = Math.round(F.pos); return paint(); }
+  if (F.pos >= F.frames.length - 1) F.pos = 0;
+  const pace = Math.max(160, Math.min(900, 14000 / F.frames.length)); let last = performance.now();
+  const tick = now => {
+    const i = Math.floor(F.pos), next = i + 1 < F.frames.length ? [i, i + 1, i + 2, i + 3].filter(k => k < F.frames.length).map(k => pic(shot(F.frames[k], F.view))) : [];
+    // Wartet, bis das nächste Bild geladen ist, statt eine Lücke zu zeigen.
+    if (next.slice(0, 2).every(e => e.img || e.bad)) F.pos = Math.min(F.pos + Math.min(now - last, 60) / pace, F.frames.length - 1);
+    last = now;
+    if (F.pos >= F.frames.length - 1) { stop(); return paint(); }
+    F.timer = requestAnimationFrame(tick); paint();
+  };
+  F.timer = requestAnimationFrame(tick); paint();
+};
+$('fSlide').oninput = e => { stop(); F.pos = +e.target.value; paint(); };
+$('fView').onclick = e => { if (e.target.dataset.v) { stop(); const d = F.frames[Math.round(F.pos)]; F.view = e.target.dataset.v; fotos(); const k = F.frames.indexOf(d); if (k >= 0) { F.pos = k; paint(); } } };
+$('fMode').onclick = e => { if (e.target.dataset.v) { stop(); F.pos = Math.round(F.pos); F.mode = e.target.dataset.v; fotos(); } };
+$('stage').onpointerdown = $('stage').onpointermove = e => {
+  if (F.mode !== 'wisch' || (e.type === 'pointermove' && !e.buttons)) return;
+  const b = $('stage').getBoundingClientRect(); F.wipe = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)); paint();
+};
+$('fDate').onchange = e => { if (e.target.value && e.target.value <= today()) { F.day = e.target.value; fotos(); } };
+
+const upErr = e => new Error({ quota_or_state: 'Der Speicher für Fotos ist voll. Lösche alte Fotos.', too_large: 'Das Foto ist zu groß.', rate_limited: 'Das ging zu schnell hintereinander. Warte kurz und versuch es noch einmal.' }[e?.code] ?? 'Das Foto wurde nicht gespeichert. Versuch es noch einmal.');
+async function saveDay(date, change) {
+  if (!fotoReady) throw new Error('Der Speicher ist noch nicht verbunden. Versuch es gleich noch einmal.');
+  const doc = JSON.parse(JSON.stringify(shots.get(date) ?? {})); change(doc);
+  await store(() => Object.keys(VIEWS).some(v => doc[v]) ? fotoCol.doc(date).set(doc) : fotoCol.doc(date).delete());
+  shots.set(date, doc); if (!Object.keys(VIEWS).some(v => doc[v])) shots.delete(date);
+}
+async function usage() {
+  try { const { usage: u } = await assets.list(); usedText = ` Belegt: ${Math.ceil(u.bytes / 1048576)}${u.maxBytes ? ` von ${Math.round(u.maxBytes / 1048576)}` : ''} MB.`; if (S.tab === 'fotos') fotos(); } catch {}
+}
+// Verkleinern spart Platz; das Neuzeichnen entfernt außerdem Ort und Kameradaten aus dem Foto.
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const k = Math.min(1, 1440 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .8)); c.width = c.height = 0;
+    if (!blob) throw 0; return blob;
+  } finally { URL.revokeObjectURL(url); }
+}
+// ---- Foto ausrichten ----
+let E = null;
+async function openEdit(view, file) {
+  const own = shot(F.day, view), prev = shotDays(view).filter(d => d !== F.day).map(d => ({ d, gap: Math.abs(num(d) - num(F.day)) })).sort((a, b) => a.gap - b.gap)[0];
+  const from = file ? (prev ? shot(prev.d, view) : null) ?? { top: .08, foot: .93, mid: .5 } : own;
+  if (E?.url) URL.revokeObjectURL(E.url);
+  const me = E = { view, day: F.day, blob: null, url: '', m: { top: from.top, foot: from.foot, mid: from.mid }, sure: false };
+  $('edTitle').textContent = `${VIEWS[view]}, ${short(F.day)}`; $('edMsg').textContent = ''; $('edDel').hidden = !own; $('edDel').textContent = 'Foto löschen';
+  $('edSave').disabled = true; const img = $('frame').firstElementChild; img.removeAttribute('src');
+  if (!$('edit').open) $('edit').showModal();
+  try { if (file) { me.blob = await shrink(file); if (E !== me) return; me.url = URL.createObjectURL(me.blob); img.src = me.url; } else { const u = await picUrl(own.id); if (E !== me) return free(u); img.src = u; } await img.decode(); if (!file) free(img.src); if (E === me) $('edSave').disabled = false; }
+  catch { if (E === me) $('edMsg').textContent = file ? 'Dieses Bild lässt sich nicht öffnen. Wähle ein anderes Foto.' : 'Das Foto lässt sich gerade nicht laden.'; }
+  lines();
+}
+function lines() { for (const el of $('frame').querySelectorAll('.ln')) { const k = el.dataset.k, v = E.m[k]; el.style[k === 'mid' ? 'left' : 'top'] = v * 100 + '%'; el.setAttribute('aria-valuenow', Math.round(v * 100)); } }
+const move = (k, d) => { const m = E.m, lim = k === 'top' ? [0, m.foot - .2] : k === 'foot' ? [m.top + .2, 1] : [0, 1]; m[k] = Math.max(lim[0], Math.min(lim[1], m[k] + d)); lines(); };
+for (const el of $('frame').querySelectorAll('.ln')) {
+  const k = el.dataset.k, ax = k === 'mid' ? 'X' : 'Y'; let last = null;
+  el.onpointerdown = e => { last = e['client' + ax]; el.setPointerCapture(e.pointerId); };
+  el.onpointermove = e => { if (last == null) return; const b = $('frame').getBoundingClientRect(), now = e['client' + ax]; move(k, (now - last) / (ax === 'X' ? b.width : b.height)); last = now; };
+  el.onpointerup = el.onpointercancel = () => { last = null; };
+  el.onkeydown = e => { const d = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); move(k, d * .005); } };
+}
+$('edNew').querySelector('input').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) openEdit(E.view, f); };
+$('edClose').onclick = () => $('edit').close();
+$('edit').onclose = () => { if (E?.url) URL.revokeObjectURL(E.url); E = null; $('frame').firstElementChild.removeAttribute('src'); };
+$('edSave').onclick = async () => {
+  const me = E, old = shot(me.day, me.view)?.id; $('edSave').disabled = true; $('edSave').textContent = 'Speichert …'; $('edMsg').textContent = '';
+  let id = old, up = null;
+  try {
+    if (me.blob) { try { up = (await assets.upload(me.blob, { type: 'image/jpeg' })).id; id = up; } catch (x) { throw upErr(x); } }
+    await saveDay(me.day, d => { d[me.view] = { id, ...me.m }; if (me.view !== 'hinten') { const t = d.mass?.tape; delete d.mass; if (t) d.tape = t; } });
+    if (up && old) assets.delete(old).catch(() => {});
+    if (E === me) $('edit').close(); F.key = ''; fotos(); toast('Foto gespeichert'); if (up) usage();
+  } catch (x) { if (up) assets.delete(up).catch(() => {}); $('edMsg').textContent = x.message; }
+  $('edSave').disabled = false; $('edSave').textContent = 'Foto speichern';
+};
+$('edDel').onclick = async () => {
+  const me = E; if (!me.sure) { me.sure = true; $('edDel').textContent = 'Endgültig löschen?'; return; }
+  const old = shot(me.day, me.view).id;
+  try { await saveDay(me.day, d => { delete d[me.view]; if (me.view !== 'hinten') delete d.mass; }); await assets.delete(old).catch(() => {}); $('edit').close(); F.key = ''; fotos(); toast('Foto gelöscht'); usage(); }
+  catch (x) { $('edMsg').textContent = x.message; }
+};
+// ---- Umfang schätzen ----
+// Breite (Vorderansicht) und Tiefe (Seitenansicht) ergeben eine Ellipse; die Körpergröße liefert den Maßstab.
+const PART = { bauch: 'Bauch', huefte: 'Hüfte' }, CROP = [.15, .22, .85, .64];
+const okPart = q => q && [q.y, ...(q.f ?? []), ...(q.s ?? [])].every(v => v >= 0 && v <= 1) && q.f?.length === 2 && q.s?.length === 2;
+function rough(q) {
+  if (!base || !okPart(q)) return null;
+  const cm = .6 * base.cm / BODY, a = Math.abs(q.f[1] - q.f[0]) * cm / 2, b = Math.abs(q.s[1] - q.s[0]) * cm / 2;
+  return Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b)));
+}
+// Ein Maßbandwert eicht die Schätzung: Faktor aus dem zeitlich nächsten Tag mit beidem
+function factor(k, date) {
+  const c = [...shots].map(([d, x]) => ({ gap: Math.abs(num(d) - num(date)), t: +x.mass?.tape?.[k], r: rough(x.mass?.[k]) })).filter(x => x.t > 30 && x.t < 250 && x.r).sort((a, b) => a.gap - b.gap)[0];
+  return c ? c.t / c.r : null;
+}
+const girth = (d, k) => { const r = rough(shots.get(d)?.mass?.[k]); return r == null ? null : r * (factor(k, d) ?? 1); };
+function masse() {
+  const ds = [...shots.keys()].filter(d => girth(d, 'bauch') != null || girth(d, 'huefte') != null).sort().reverse();
+  $('mTable').hidden = $('mFine').hidden = !ds.length; if (!ds.length) return;
+  const show = v => v == null ? '–' : `ca. ${Math.round(v)} cm`;
+  $('mTable').tBodies[0].innerHTML = ds.slice(0, 12).map(d => `<tr><td>${short(d)}</td><td>${show(girth(d, 'bauch'))}</td><td>${show(girth(d, 'huefte'))}</td></tr>`).join('');
+  $('mFine').textContent = 'Das sind grobe Schätzungen aus zwei Fotos, einzelne Werte können um mehrere Zentimeter danebenliegen. ' + (factor('bauch', ds[0]) || factor('huefte', ds[0]) ? 'Mit deinem Maßbandwert abgeglichen.' : 'Trag einmal einen Maßbandwert ein, dann gleicht die App ihre Schätzung daran ab.');
+}
+let M = null;
+$('mOpen').onclick = () => {
+  if (!base) return go('daten');
+  const last = [F.day, ...[...shots.keys()].sort().reverse()].map(d => shots.get(d)?.mass).find(m => okPart(m?.bauch) && okPart(m?.huefte));
+  const q = last ? JSON.parse(JSON.stringify({ bauch: last.bauch, huefte: last.huefte })) : { bauch: { y: .4, f: [.36, .64], s: [.395, .605] }, huefte: { y: .485, f: [.35, .65], s: [.385, .615] } };
+  const own = shots.get(F.day), tape = own?.mass?.tape ?? own?.tape ?? {};
+  M = { day: F.day, step: 'f', q }; $('tBauch').value = tape.bauch ? f1(tape.bauch) : ''; $('tHuefte').value = tape.huefte ? f1(tape.huefte) : '';
+  $('mMsg2').textContent = ''; $('mass').showModal(); measure();
+};
+async function measure() {
+  const front = M.step === 'f', m = shot(M.day, front ? 'vorne' : 'seite'), me = M, step = M.step;
+  $('mTitle').textContent = front ? 'Breite von vorne' : 'Tiefe von der Seite';
+  $('mHelp').textContent = front ? 'Zieh die Enden auf die Körperränder. Am mittleren Punkt verschiebst du die Höhe: Bauch auf Nabelhöhe, Hüfte an der breitesten Stelle.' : 'Zieh die Enden auf die vordere und hintere Körperkante. Die Höhe ist aus der Vorderansicht übernommen.';
+  $('mRes').hidden = $('mTape').hidden = front; $('mNext').textContent = front ? 'Weiter zur Seite' : 'Schätzung speichern'; knobs();
+  const img = await pic(m).done; if (M !== me || M.step !== step) return;
+  const [c, W, H] = surface($('mBox').firstElementChild); if (img) place(c, W, H, img, m, CROP); else $('mMsg2').textContent = 'Das Foto lässt sich gerade nicht laden.';
+}
+const PX = 350, sx = x => (x - CROP[0]) / (CROP[2] - CROP[0]) * PX, sy = y => (y - CROP[1]) / (CROP[3] - CROP[1]) * PX;
+function knobs() {
+  $('mBox').lastElementChild.innerHTML = Object.entries(PART).map(([k, name]) => { const q = M.q[k], [a, b] = q[M.step].map(sx), y = sy(q.y); return `<line class="o" x1="${a}" x2="${b}" y1="${y}" y2="${y}"/><line x1="${a}" x2="${b}" y1="${y}" y2="${y}"/>${[a, b].map(x => `<circle cx="${x}" cy="${y}" r="8"/>`).join('')}${M.step === 'f' ? `<circle cx="${(a + b) / 2}" cy="${y}" r="5"/>` : ''}<text x="10" y="${y + 4}">${name}</text>`; }).join('');
+  if (M.step === 's') $('mRes').innerHTML = Object.entries(PART).map(([k, n]) => `<div><span class="soft">${n}, Schätzung</span><b>ca. ${Math.round(rough(M.q[k]) * (factor(k, M.day) ?? 1))} cm</b></div>`).join('');
+}
+{ // Der nächstgelegene Punkt folgt dem Finger, ohne dass der Finger ihn verdecken muss.
+  let grab = null; const box = $('mBox'), at = e => { const b = box.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * PX, (e.clientY - b.top) / b.height * PX]; };
+  box.onpointerdown = e => {
+    const [x, y] = at(e), c = [];
+    for (const k in PART) { const q = M.q[k], [a, b] = q[M.step].map(sx), Y = sy(q.y); c.push([k, 0, a, Y], [k, 1, b, Y]); if (M.step === 'f') c.push([k, 'y', (a + b) / 2, Y]); }
+    const best = c.sort((p, q) => Math.hypot(p[2] - x, p[3] - y) - Math.hypot(q[2] - x, q[3] - y))[0];
+    if (Math.hypot(best[2] - x, best[3] - y) > 60) return; grab = { k: best[0], i: best[1], x, y }; box.setPointerCapture(e.pointerId);
+  };
+  box.onpointermove = e => {
+    if (!grab) return; const [x, y] = at(e), q = M.q[grab.k], cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    if (grab.i === 'y') q.y = cl(q.y + (y - grab.y) / PX * (CROP[3] - CROP[1]), CROP[1] + .02, CROP[3] - .02);
+    else { const w = q[M.step]; w[grab.i] = cl(w[grab.i] + (x - grab.x) / PX * (CROP[2] - CROP[0]), grab.i ? w[0] + .04 : CROP[0], grab.i ? CROP[2] : w[1] - .04); }
+    grab.x = x; grab.y = y; knobs();
+  };
+  box.onpointerup = box.onpointercancel = () => { grab = null; };
+}
+$('mClose').onclick = () => $('mass').close();
+$('mass').onclose = () => { M = null; };
+$('mNext').onclick = async () => {
+  if (M.step === 'f') { M.step = 's'; return measure(); }
+  const tape = {}; for (const [k, id] of [['bauch', 'tBauch'], ['huefte', 'tHuefte']]) { const s = $(id).value.trim(); if (!s) continue; const n = parse(s); if (!(n > 30 && n < 250)) return void ($('mMsg2').textContent = 'Gib Maßbandwerte zwischen 30 und 250 cm ein oder lass sie leer.'); tape[k] = n; }
+  $('mNext').disabled = true;
+  try { await saveDay(M.day, d => { d.mass = { ...M.q, ...(Object.keys(tape).length && { tape }) }; delete d.tape; }); $('mass').close(); fotos(); toast('Schätzung gespeichert'); }
+  catch (x) { $('mMsg2').textContent = x.message; }
+  $('mNext').disabled = false;
+};
+
+// ---- Profil ----
+let dirty = false;
+$('base').oninput = () => { dirty = true; };
+function daten() {
+  sicherung();
+  $('bDate').max = today();
+  if (dirty || !base) return;
+  $('bKg').value = f1(base.kg); $('bDate').value = base.date; $('bCm').value = base.cm; $('bSex').value = base.sex;
+}
+$('base').onsubmit = async e => {
+  e.preventDefault();
+  const b = { kg: parse($('bKg').value), date: $('bDate').value, cm: Math.round(parse($('bCm').value)), sex: $('bSex').value };
+  const err = !isKg(b.kg) ? 'Gib ein Startgewicht zwischen 20 und 400 kg ein.' : !b.date || b.date > today() ? 'Wähle das Datum, an dem du dich gewogen hast.'
+    : !(b.cm >= 100 && b.cm <= 250) ? 'Gib deine Größe in Zentimetern ein, zum Beispiel 178.' : !b.sex ? 'Wähle dein Geschlecht aus.' : '';
+  $('bMsg').textContent = err; if (err) return;
+  $('bSave').disabled = true;
+  try { const first = !base; await store(() => baseRef.set(b)); dirty = false; base = b; toast('Profil gespeichert'); if (first) { S.anchor = S.sel = all().at(-1).date; go('verlauf'); } else render(); }
+  catch (x) { $('bMsg').textContent = x.message; }
+  $('bSave').disabled = false;
+};
+
+// ---- Sicherung ----
+// Eine ZIP-Datei: gewicht.json mit allen Angaben, dazu die Fotos als fotos/<Tag>-<Ansicht>.jpg.
+const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n; });
+const crc32 = b => { let c = -1; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+function packer() {
+  const parts = [], dir = []; let at = 0, size = 0;
+  const d = new Date(), time = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1, date = d.getFullYear() - 1980 << 9 | d.getMonth() + 1 << 5 | d.getDate();
+  const head = (sig, name, crc, len, extra) => { // extra: Position im Verzeichniseintrag, sonst lokaler Kopf
+    const n = new TextEncoder().encode(name), v = new DataView(new ArrayBuffer(extra == null ? 30 : 46)); let o = 0;
+    const w = (x, by) => { by === 2 ? v.setUint16(o, x, true) : v.setUint32(o, x, true); o += by; };
+    w(sig, 4); if (extra != null) w(20, 2); w(20, 2); w(0x800, 2); w(0, 2); w(time, 2); w(date, 2); w(crc, 4); w(len, 4); w(len, 4); w(n.length, 2); w(0, 2);
+    if (extra != null) { w(0, 2); w(0, 2); w(0, 2); w(0, 4); w(extra, 4); }
+    return new Blob([v, n]);
+  };
+  return {
+    async add(name, blob) { const crc = crc32(new Uint8Array(await blob.arrayBuffer())), h = head(0x04034b50, name, crc, blob.size), c = head(0x02014b50, name, crc, blob.size, at); parts.push(h, blob); dir.push(c); at += h.size + blob.size; size += c.size; },
+    done() { const v = new DataView(new ArrayBuffer(22)); v.setUint32(0, 0x06054b50, true); v.setUint16(8, dir.length, true); v.setUint16(10, dir.length, true); v.setUint32(12, size, true); v.setUint32(16, at, true); return new Blob([...parts, ...dir, v], { type: 'application/zip' }); },
+  };
+}
+async function unpack(file) {
+  const tail = new DataView(await file.slice(Math.max(0, file.size - 66000)).arrayBuffer()); let e = tail.byteLength - 22;
+  while (e >= 0 && tail.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('zip');
+  const from = tail.getUint32(e + 16, true), v = new DataView(await file.slice(from, from + tail.getUint32(e + 12, true)).arrayBuffer()), out = new Map();
+  for (let o = 0; o + 46 <= v.byteLength && v.getUint32(o, true) === 0x02014b50;) {
+    const how = v.getUint16(o + 10, true), len = v.getUint32(o + 20, true), n = v.getUint16(o + 28, true), at = v.getUint32(o + 42, true), name = new TextDecoder().decode(new Uint8Array(v.buffer, o + 46, n));
+    out.set(name.split('/').slice(-2).join('/'), async () => {
+      const h = new DataView(await file.slice(at, at + 30).arrayBuffer()), start = at + 30 + h.getUint16(26, true) + h.getUint16(28, true), b = file.slice(start, start + len);
+      return how === 0 ? b : new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+    });
+    o += 46 + n + v.getUint16(o + 30, true) + v.getUint16(o + 32, true);
+  }
+  return out;
+}
+const isDay = d => /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(num(d)) && d <= today();
+let backup = null, busy = false, saver = null;
+const lastSave = () => { try { const d = localStorage.getItem('gewicht.sicherung'); return d && isDay(d) ? d : null; } catch { return null; } };
+function sicherung() {
+  const d = lastSave();
+  $('sText').textContent = LOKAL ? 'Deine Daten liegen nur auf diesem Gerät. Speichere die Sicherung zum Beispiel in iCloud Drive. ' + (d ? `Zuletzt gesichert am ${long(d)}.` : 'Du hast noch keine Sicherung gespeichert.')
+    : 'Eine Datei mit allen Einträgen, Zielen und Fotos. Damit ziehst du in die App ohne Claude um.';
+  $('sMake').disabled = !ready || !fotoReady || busy; $('sMake').textContent = busy ? 'Einen Moment …' : backup ? 'Datei speichern' : 'Sicherung erstellen';
+  $('sLoad').hidden = !LOKAL; $('sLoad').querySelector('input').disabled = !ready || !fotoReady || busy;
+}
+$('sMake').onclick = async () => {
+  // Zwei Schritte: Das Speichern-Fenster öffnet sich nur direkt nach einem Tipp, das Packen dauert aber.
+  if (backup) {
+    try {
+      if (LOKAL) await LOKAL.save(backup); else await saver.save({ filename: backup.name, data: backup });
+      try { localStorage.setItem('gewicht.sicherung', today()); } catch {}
+      backup = null; $('sMsg').textContent = '';
+      toast('Sicherung gespeichert');
+    } catch (x) { if (x.name !== 'AbortError' && x.code !== 'declined') $('sMsg').textContent = 'Die Datei wurde nicht gespeichert. Versuch es noch einmal.'; }
+    return sicherung();
+  }
+  busy = true; sicherung();
+  try {
+    if (!LOKAL) { saver ??= await window.claude?.use?.('downloads'); if (!saver) throw new Error('Hier lassen sich keine Dateien speichern. Öffne die App in Claude im Browser.'); }
+    const zip = packer(), list = [...shots].flatMap(([d, x]) => Object.keys(VIEWS).filter(v => shot(d, v)).map(v => [d, v])); let i = 0, lost = 0;
+    const data = { app: 'gewicht', version: 1, erstellt: new Date().toISOString(), profil: base, ziel: goal, tage: Object.fromEntries(days), fotos: {} };
+    for (const [d, x] of shots) { data.fotos[d] = {}; for (const k of ['mass', 'tape']) if (x[k]) data.fotos[d][k] = x[k]; }
+    for (const [d, v] of list) {
+      $('sMsg').textContent = `Foto ${++i} von ${list.length}`; const m = shot(d, v);
+      try { const u = await picUrl(m.id), a = await fetch(u); free(u); if (!a.ok) throw 0; await zip.add(`fotos/${d}-${v}.jpg`, await a.blob()); data.fotos[d][v] = { top: m.top, foot: m.foot, mid: m.mid }; } catch { lost++; }
+    }
+    await zip.add('gewicht.json', new Blob([JSON.stringify(data)]));
+    backup = new File([zip.done()], `gewicht-${today()}.zip`, { type: 'application/zip' });
+    $('sMsg').textContent = `Fertig: ${days.size} Einträge und ${list.length - lost} Fotos, ${(backup.size / 1048576).toLocaleString('de-DE', { maximumFractionDigits: 1 })} MB.` + (lost ? ` ${lost} Fotos ließen sich nicht laden und fehlen.` : '');
+  } catch (x) { $('sMsg').textContent = x instanceof Error && !x.code ? x.message : 'Die Sicherung hat nicht geklappt. Versuch es noch einmal.'; }
+  busy = false; sicherung();
+};
+$('sLoad').querySelector('input').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  busy = true; backup = null; sicherung();
+  let n = 0, f = 0, kept = 0;
+  try {
+    let zip, d;
+    try { zip = await unpack(file); d = JSON.parse(await (await zip.get([...zip.keys()].find(k => k.endsWith('gewicht.json')))()).text()); if (d.app !== 'gewicht') throw 0; } catch { throw new Error('Das ist keine Sicherung dieser App.'); }
+    // Vorhandenes bleibt stehen; die Datei füllt nur Lücken.
+    const b = d.profil, g = d.ziel;
+    if (!base && b && isKg(b.kg) && b.cm >= 100 && b.cm <= 250 && isDay(b.date)) await store(() => baseRef.set({ kg: +b.kg, date: b.date, cm: +b.cm, sex: ['m', 'w', 'd'].includes(b.sex) ? b.sex : '' }));
+    if (!goal && g && isKg(g.kg) && /^\d{4}-\d\d-\d\d$/.test(g.date)) await store(() => goalRef.set({ kg: +g.kg, date: g.date }));
+    for (const [day, kg] of Object.entries(d.tage ?? {})) { if (!isDay(day) || !isKg(kg)) continue; if (days.has(day)) { if (days.get(day) !== +kg) kept++; continue; } await store(() => col.doc(day).set({ kg: +kg })); n++; }
+    const F0 = Object.entries(d.fotos ?? {}).filter(([day]) => isDay(day));
+    for (const [day, x] of F0) {
+      const own = shots.get(day) ?? {}, add = {};
+      for (const v in VIEWS) {
+        const get = zip.get(`fotos/${day}-${v}.jpg`); if (own[v] || !get || !okMark(x[v])) continue;
+        const blob = await get(), sig = new Uint8Array(await blob.slice(0, 2).arrayBuffer()); if (sig[0] !== 0xff || sig[1] !== 0xd8) continue;
+        $('sMsg').textContent = `${++f} Fotos eingespielt`;
+        try { add[v] = { id: (await assets.upload(blob, { type: 'image/jpeg' })).id, top: +x[v].top, foot: +x[v].foot, mid: +x[v].mid }; } catch (q) { throw upErr(q); }
+      }
+      const tape = t => Object.fromEntries(Object.entries(t ?? {}).filter(([k, c]) => k in PART && c > 30 && c < 250).map(([k, c]) => [k, +c]));
+      if (Object.keys(add).length) await saveDay(day, doc => {
+        Object.assign(doc, add);
+        if (!own.vorne && !own.seite && x.mass && okPart(x.mass.bauch) && okPart(x.mass.huefte)) { const c = q => ({ y: +q.y, f: q.f.map(Number), s: q.s.map(Number) }), t = tape(x.mass.tape); doc.mass = { bauch: c(x.mass.bauch), huefte: c(x.mass.huefte), ...(Object.keys(t).length && { tape: t }) }; }
+        else if (!doc.mass && !doc.tape && Object.keys(tape(x.tape)).length) doc.tape = tape(x.tape);
+      });
+    }
+    $('sMsg').textContent = `Eingespielt: ${n} Einträge und ${f} Fotos.` + (kept ? ` ${kept} Tage mit anderem Gewicht in der Datei blieben unverändert.` : '');
+    dirty = false; const last = all().at(-1); if (last) S.anchor = S.sel = last.date; F.key = ''; daten(); usage();
+  } catch (x) { $('sMsg').textContent = x.message + (n || f ? ` Bis dahin eingespielt: ${n} Einträge und ${f} Fotos.` : ''); }
+  busy = false; sicherung();
+};
+
+// ---- Rahmen ----
+function render() {
+  for (const t of ['verlauf', 'kalender', 'ziel', 'fotos', 'daten']) $('p-' + t).hidden = t !== S.tab;
+  for (const b of document.querySelectorAll('[data-tab]')) b.dataset.tab === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  ({ verlauf, kalender, ziel, fotos, daten })[S.tab]();
+}
+function go(t) { if (t !== S.tab) { zOpen = zDirty = false; stop(); } S.tab = t; render(); scrollTo(0, 0); }
+for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => go(b.dataset.tab);
+const seen = new ResizeObserver(() => { if (S.tab === 'verlauf' && S.view === 'kurve') verlauf(); if (S.tab === 'ziel') ziel(); if (S.tab === 'fotos') paint(); }); seen.observe(document.body);
+
+const fields = ['eDate', 'eKg', 'bKg', 'bDate', 'bCm', 'bSex', 'zKg', 'zBmi', 'zDate'];
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ S, open: $('sheet').open, dirty, zDirty, zOpen, v: fields.map(i => $(i).value) }));
+function start(d) {
+  if (d?.S) { Object.assign(S, d.S); zDirty = !!d.zDirty; zOpen = !!d.zOpen; }
+  render();
+  if (d?.open) openSheet(d.v[0]);
+  if (d?.dirty || d?.open || d?.zDirty) { dirty = !!d.dirty; fields.forEach((id, i) => { if ({ e: d.open, b: d.dirty, z: d.zDirty }[id[0]]) $(id).value = d.v[i]; }); }
+}
+hot?.ready ? hot.ready(start) : start(hot?.data);
+
+const banner = t => { $('banner').textContent = t ?? ''; $('banner').hidden = !t; };
+{
+  const slow = setTimeout(() => banner('Deine Einträge laden noch. Prüfe deine Internetverbindung.'), 10000);
+  const fail = () => { clearTimeout(slow); ready = false; banner(LOKAL ? 'Der Speicher ist nicht erreichbar. Schließ die App ganz und öffne sie neu.' : 'Der Speicher ist hier nicht erreichbar. Öffne die App angemeldet in Claude.'); };
+  const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
+  const id = await user?.id();
+  if (!db || !id) fail();
+  else {
+    baseRef = db.doc(`data/users/${id}/grunddaten`); col = baseRef.collection('tage');
+    goalRef = db.doc(`data/users/${id}/ziel`);
+    fotoCol = db.doc(`data/users/${id}/fotos`).collection('tage');
+    window.claude.use('assets').then(a => { assets = a; if (S.tab === 'fotos') render(); usage(); }, () => {});
+    fotoCol.onSnapshot(s => {
+      shots = new Map(s.docs.filter(d => /^\d{4}-\d\d-\d\d$/.test(d.id)).map(d => [d.id, d.data()]));
+      fotoReady ||= !s.metadata.fromCache; if (S.tab === 'fotos' || S.tab === 'daten') render();
+    }, () => { fotoReady = false; if (S.tab === 'fotos') render(); });
+    let gotBase = false, gotDays = false, gotGoal = false, landed = !!hot?.data?.S;
+    const arrive = () => {
+      if (gotBase && gotDays && gotGoal && !ready) {
+        ready = true; clearTimeout(slow); banner();
+        const d = lastSave(); if (LOKAL && days.size > 13 && (!d || num(today()) - num(d) > 30)) toast(d ? `Letzte Sicherung vor ${num(today()) - num(d)} Tagen` : 'Noch keine Sicherung', () => go('daten'), 'Sichern');
+      }
+      if (ready && !landed && all().length) { landed = true; S.anchor = S.sel = all().at(-1).date; }
+      render();
+    };
+    baseRef.onSnapshot(s => {
+      const b = s.data();
+      base = b && isKg(b.kg) && b.cm >= 100 && /^\d{4}-\d\d-\d\d$/.test(b.date) ? { kg: +b.kg, cm: +b.cm, date: b.date, sex: ['m', 'w', 'd'].includes(b.sex) ? b.sex : '' } : null;
+      gotBase ||= !s.metadata.fromCache; arrive();
+    }, fail);
+    goalRef.onSnapshot(s => {
+      const g = s.data();
+      goal = g && isKg(g.kg) && /^\d{4}-\d\d-\d\d$/.test(g.date) ? { kg: +g.kg, date: g.date } : null;
+      gotGoal ||= !s.metadata.fromCache; arrive();
+    }, fail);
+    col.onSnapshot(s => {
+      days = new Map(s.docs.filter(d => /^\d{4}-\d\d-\d\d$/.test(d.id) && isKg(d.data().kg)).map(d => [d.id, +d.data().kg]));
+      gotDays ||= !s.metadata.fromCache; arrive();
+    }, fail);
+  }
+}
+</script>
+</body>
+</html>
