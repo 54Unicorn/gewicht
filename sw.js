@@ -1,5 +1,5 @@
 // Hält die App-Dateien vor, damit sie ohne Internet startet. VERSION setzt der Build aus dem Inhalt.
-const VERSION = 'gewicht-fb56fbfbd78f', FILES = ['./', 'lokal.js', 'schrift.woff2', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const VERSION = 'gewicht-630cf26600ef', FILES = ['./', 'lokal.js', 'schrift.woff2', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('gewicht-') && n !== VERSION).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

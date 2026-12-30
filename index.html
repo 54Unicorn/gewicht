@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gewicht</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8vxEKF0Xm30c2/1lqBVYxcJ47OvxQbdWfVZrWyxHZX0='; style-src 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-KjBCkMmhG60zd1iZ7lYBEJMdf5JvQ0Ma4K3lqE22Jcw='; style-src 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gewicht">
@@ -49,6 +49,12 @@ p{margin:0}
 #bmi{font-size:26px;font-weight:300;white-space:nowrap}
 #bmi small{font-size:15px;color:var(--soft);font-weight:400}
 #delta{color:var(--acc);font-size:15px;min-height:1.5em}
+#klasse{font-size:15px;white-space:nowrap;flex:none}
+#bmiBar{padding:14px 0 22px}
+#bmiBar div{position:relative;height:6px;border-radius:3px}
+#bmiBar i{position:absolute;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink);transition:left .15s}
+#bmiBar span{position:absolute;top:10px;transform:translateX(-50%);font-size:13px;line-height:1.3;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){#bmiBar i{transition:none}}
 #chart,#zChart{display:block;width:100%;max-width:720px;height:clamp(230px,36vh,320px);margin:14px auto 0;touch-action:pan-y;cursor:ew-resize}
 .plot .hill{fill:var(--acc);opacity:.07}
 .plot .line{fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -216,7 +222,8 @@ dialog.tall{max-width:560px}
   <div class="field">
     <div class="wrap">
       <div class="top"><h1>Gewicht</h1><div class="seg" id="view" role="group" aria-label="Darstellung"><button data-v="kurve">Kurve</button><button data-v="tabelle">Tabelle</button></div><button class="me" data-tab="daten" aria-label="Profil"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg></button></div>
-      <div id="read" aria-live="polite"><time id="when"></time><div class="nums"><span id="kg"></span><span id="bmi"></span></div><p id="delta"></p></div>
+      <div id="read" aria-live="polite"><time id="when"></time><div class="nums"><span id="kg"></span><span id="bmi"></span></div><div class="nums"><p id="delta"></p><p id="klasse" class="soft"></p></div></div>
+      <div id="bmiBar" aria-hidden="true"><div><i></i></div></div>
     </div>
     <svg id="chart" class="plot" role="img" aria-label="Gewichtskurve in Kilogramm nach Datum"></svg>
     <div class="under"><div class="wrap">
@@ -391,6 +398,19 @@ let smooth = true;
 try { smooth = localStorage.getItem('gewicht.schnitt') !== 'aus'; } catch {}
 // Mittel aller Einträge aus den sieben Tagen bis einschließlich dieses Tages
 const averages = list => list.map((p, i) => { let t = 0, c = 0; for (let j = i; j >= 0 && list[j].n > p.n - 7; j--) { t += list[j].kg; c++; } return { ...p, kg: t / c }; });
+// WHO-Grenzen für Erwachsene: Klasse gilt bis unter den Wert. Farben liegen jeweils in der Mitte der Klasse.
+const KLASSEN = [[18.5, 'Untergewicht', '#7f9fb5'], [25, 'Normalgewicht', '#7fa98c'], [30, 'Übergewicht', '#d3b46f'], [35, 'Adipositas Grad 1', '#cc9068'], [40, 'Adipositas Grad 2', '#b9706a'], [Infinity, 'Adipositas Grad 3', '#9a5560']];
+function bmiBar(p, list) {
+  const bar = $('bmiBar'), on = p && base; bar.hidden = !on || S.view === 'tabelle'; $('klasse').textContent = '';
+  if (!on) return;
+  // Gleiche Rundung wie die Anzeige, damit Zahl und Klasse nie auseinanderlaufen.
+  const v = Math.round(bmi(p.kg) * 10) / 10, lo = 16, hi = list.some(q => bmi(q.kg) > 39) ? 50 : 40, at = x => Math.min(100, Math.max(0, (x - lo) / (hi - lo) * 100));
+  $('klasse').textContent = KLASSEN.find(k => v < k[0])[1];
+  const box = bar.firstChild, seen = KLASSEN.filter((k, i) => !i || KLASSEN[i - 1][0] < hi);
+  box.style.background = `linear-gradient(90deg,${seen.map((k, i) => `${k[2]} ${at(((i ? seen[i - 1][0] : lo) + Math.min(k[0], hi)) / 2).toFixed(1)}%`).join(',')})`;
+  box.replaceChildren(box.querySelector('i'), ...seen.filter(k => k[0] < hi).map(k => { const t = document.createElement('span'); t.textContent = String(k[0]).replace('.', ','); t.style.left = at(k[0]) + '%'; return t; }));
+  box.querySelector('i').style.left = at(v) + '%';
+}
 function verlauf() {
   const list = all(), day = S.range === 'tag';
   win = span(list);
@@ -443,6 +463,7 @@ function readout(p, list) {
   $('when').textContent = p ? say(p.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : S.range === 'tag' ? say(S.anchor, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
   $('kg').innerHTML = `${p ? f1(p.kg) : '–'}<small>kg</small>`;
   $('bmi').innerHTML = p && base ? `<small>BMI</small> ${f1(bmi(p.kg))}` : '';
+  bmiBar(p, list);
   $('delta').textContent = !p || !base ? '' : p.date === base.date ? 'Dein Startgewicht' : p.date > base.date ? `${signed(p.kg - base.kg)} kg seit ${say(base.date, { day: 'numeric', month: 'long', year: 'numeric' })}` : '';
 }
 // Kurve ohne Überschwinger (monotone kubische Interpolation)
